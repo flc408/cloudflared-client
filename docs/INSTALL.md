@@ -5,27 +5,28 @@
 - Windows 10 或 Windows 11（64 位）
 - Microsoft Edge WebView2 Runtime（安装包会检测并尝试自动安装）
 - 使用 FRP 隧道时，需要自行准备 `frpc.exe`
-- 使用 Cloudflare 功能时，需要有自己的 Cloudflare 账号和域名
+- 使用 Cloudflare Tunnel 自定义域名时，需要有自己的 Cloudflare 账号和域名
+- 使用临时隧道（Quick Tunnel）时，无需 Cloudflare 账号和域名
 
 ## 下载安装包
 
 从仓库获取 Windows 一键安装包：
 
-- 安装包：`release/CloudflaredClient-Setup-1.0.0.exe`
+- 安装包：`release/CloudflaredClient-Setup-1.0.1.exe`
 - 校验文件：`release/SHA256SUMS.txt`
 - GitHub 仓库：`https://github.com/flc408/cloudflared-client`
 
 校验安装包（可选，推荐）：
 
 ```powershell
-Get-FileHash .\CloudflaredClient-Setup-1.0.0.exe -Algorithm SHA256
+Get-FileHash .\CloudflaredClient-Setup-1.0.1.exe -Algorithm SHA256
 ```
 
 将输出结果与 `SHA256SUMS.txt` 中的值对比。
 
 ## 安装步骤
 
-1. 双击 `CloudflaredClient-Setup-1.0.0.exe`。
+1. 双击 `CloudflaredClient-Setup-1.0.1.exe`。
 2. 如果 Windows SmartScreen 提示“未知发布者”，点击 **更多信息 → 仍要运行**。安装包未做代码签名，这是正常提示。
 3. 在安装向导中选择安装目录。默认安装到：
 
@@ -49,12 +50,24 @@ Get-FileHash .\CloudflaredClient-Setup-1.0.0.exe -Algorithm SHA256
 - 需要管理多个 Cloudflare 账号时，可以使用 **浏览器添加账号**，账号之间的证书、凭据和配置会相互隔离。
 - 可在 **设置** 中选择每次授权使用的浏览器；等待授权时可点击 **取消授权**。
 
-### 2. 新建或选择隧道
+### 2. 无需域名：直接使用临时隧道
+
+如果只是想临时把本机服务分享到公网，可以进入左侧 **临时隧道** 页面：
+
+1. 选择协议（HTTP/HTTPS），填写本机地址和端口（或点击常用端口快捷按钮）。
+2. 点击 **启动临时隧道**，客户端会调用 cloudflared Quick Tunnel，无需登录账号或准备域名。
+3. 几秒后页面会显示 `https://随机名称.trycloudflare.com` 临时公网地址。
+4. 可以点击 **复制** 分享地址，或点击 **打开** 在浏览器中访问。
+5. 使用完毕点击 **停止临时隧道**。每次启动都会生成新的随机地址。
+
+> 临时隧道地址无需认证即可公网访问，仅建议用于临时演示、远程调试和个人测试，请勿暴露敏感服务。
+
+### 3. 新建或选择隧道
 
 - 点击右上角 **新建隧道**，输入隧道名称（字母、数字、连字符）。
 - 隧道卡片上的开关用于启动/停止隧道，**日志** 可实时查看最近运行输出。
 
-### 3. 绑定域名和本地服务
+### 4. 绑定域名和本地服务
 
 点击隧道卡片上的 **绑定域名**：
 
@@ -66,20 +79,20 @@ Get-FileHash .\CloudflaredClient-Setup-1.0.0.exe -Algorithm SHA256
 
 如果隧道正在运行，保存后会自动重启使配置生效。
 
-### 4. 使用 FRP 隧道（可选）
+### 5. 使用 FRP 隧道（可选）
 
 1. 进入 **FRP 隧道** 页面。
 2. 配置本机 `frpc.exe` 路径，可以直接点击 **选择** 选择文件。
 3. 添加 FRP 服务器（地址、端口、Token）。
 4. 添加映射并填写本地端口/远程端口，保存后可单独启停和查看日志。
 
-### 5. 使用 ClouDNS（可选）
+### 6. 使用 ClouDNS（可选）
 
 1. 进入 **DNS 记录** 页面，添加 ClouDNS 账号（Auth ID、Auth Password）。
 2. 选择账号后会自动读取可用的域名区域。
 3. 可查看或添加 CNAME 记录。
 
-### 6. 凭据与 SSH（可选）
+### 7. 凭据与 SSH（可选）
 
 进入 **凭据与 SSH** 页面：
 
