@@ -1,1 +1,2 @@
 4d323e42ad87777eed4b4cef2b2d7acd437daf89549ce2e7f41152b4eb1db67a *release/CloudflaredClient-Setup-1.0.0.exe
+dc237485f45b598599a75a849b07e036b7753dd47aacef43be64737f4d480cbc *release/cloudflared-client-v1.0.0-source.zip

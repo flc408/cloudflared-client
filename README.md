@@ -172,6 +172,9 @@ rm -f wails_windows_amd64.syso
 
 - 当前版本：`v1.0.0`
 - 安装包：[release/CloudflaredClient-Setup-1.0.0.exe](release/CloudflaredClient-Setup-1.0.0.exe)
+- 源码压缩包：[release/cloudflared-client-v1.0.0-source.zip](release/cloudflared-client-v1.0.0-source.zip)
+- 校验文件：[release/SHA256SUMS.txt](release/SHA256SUMS.txt)
+- GitHub Releases：https://github.com/flc408/cloudflared-client/releases/tag/v1.0.0
 - 变更记录：[CHANGELOG.md](CHANGELOG.md)
 
 ## 仓库地址
