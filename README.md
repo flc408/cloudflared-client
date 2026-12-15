@@ -159,14 +159,14 @@ rm -f wails_windows_amd64.syso
 - 安装包：[release/CloudflaredClient-Setup-1.0.0.exe](release/CloudflaredClient-Setup-1.0.0.exe)
 - 变更记录：[CHANGELOG.md](CHANGELOG.md)
 
-## 推送到 GitHub
+## 仓库地址
 
-仓库已初始化为本地 Git 仓库：
+- GitHub：https://github.com/flc408/cloudflared-client
+- 克隆仓库：
 
 ```bash
-git remote add origin https://github.com/<your-account>/<your-repo>.git
-git push -u origin main
-git push origin --tags
+git clone https://github.com/flc408/cloudflared-client.git
+cd cloudflared-client
 ```
 
 ## 致谢与第三方组件

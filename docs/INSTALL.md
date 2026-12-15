@@ -13,7 +13,7 @@
 
 - 安装包：`release/CloudflaredClient-Setup-1.0.0.exe`
 - 校验文件：`release/SHA256SUMS.txt`
-- 也可以进入 GitHub 的 **Releases** 页面下载对应版本
+- GitHub 仓库：`https://github.com/flc408/cloudflared-client`
 
 校验安装包（可选，推荐）：
 
