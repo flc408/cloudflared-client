@@ -4,12 +4,12 @@
 bin/
 dist/
 *.exe
+!release/*.exe
 *.syso
 *.log
 
 # Frontend
 frontend/dist/
-frontend/bindings/
 frontend/node_modules/
 node_modules/
 

@@ -1,90 +1,162 @@
 # Cloudflared 客户端
 
-Windows 桌面客户端，统一管理 Cloudflare Tunnel、FRP 隧道、ClouDNS 记录以及 SSH/Access 凭据。基于 Go + Wails v3 + WebView2，前端使用原生 HTML/CSS/JavaScript。
+<p align="center">
+  <img src="build/appicon.png" width="112" alt="Cloudflared 客户端图标" />
+</p>
 
-## 功能
+<p align="center">
+  Windows 桌面客户端，统一管理 Cloudflare Tunnel、FRP 隧道、ClouDNS 记录与 SSH/Access 凭据。
+</p>
 
-- Cloudflare 多账号管理：浏览器授权、导入证书、账号切换与数据隔离
-- 隧道管理：创建、删除、启停、运行日志、域名/路径绑定与 Cloudflare DNS 路由
-- 域名绑定辅助：选择已有域名后缀只填前缀，本地服务提供协议/地址/端口拆分和常用端口
-- FRP 隧道：服务器与映射管理、frpc 启停、日志与配置预览
-- ClouDNS：CNAME 记录增删，自动读取账号域名列表
-- 凭据与 SSH：Service Token（Windows DPAPI 加密）、SSH 配置预览与包装脚本
-- 系统集成：关闭到托盘、开机自启、登录浏览器选择
+<p align="center">
+  <a href="release/CloudflaredClient-Setup-1.0.0.exe">下载 Windows 一键安装包</a> ·
+  <a href="#功能特性">功能特性</a> ·
+  <a href="#开发与测试">开发与测试</a> ·
+  <a href="#安全与隐私">安全与隐私</a>
+</p>
 
-## 环境要求
+## 界面预览
 
-- Windows 10/11 x64
-- WebView2 Runtime（安装包会检测并尝试安装）
-- 开发环境：Go 1.26+、Node.js、Wails v3 CLI
-- `cloudflared.exe`：安装包已内置；源码运行时可放到程序同目录或通过设置指定路径
-- `frpc.exe`：FRP 功能使用时自行配置路径
+![主界面预览](docs/screenshots/dashboard.png)
 
-## 源码结构
+## 功能特性
 
-```
-main.go                 Wails 入口、托盘、系统事件
-services/               业务服务（隧道、账号、FRP、ClouDNS、设置、凭据）
-internal/               核心模块
-  accounts/             多账号证书与配置隔离
-  autostart/            开机自启注册表封装
-  browser/              登录浏览器解析与授权 URL 启动
-  cfd/                  cloudflared CLI 与 Cloudflare API
-  cloudns/              ClouDNS API 与加密存储
-  frpstore/             FRP 配置存储
-  proxy/                cloudflared access 代理
-  runner/               子进程执行与流式输出
-  secret/               Windows DPAPI
-  sshcfg/               SSH 配置生成
-  store/                设置存储
-frontend/               前端源码、样式与隔离 UI 测试
-build/                  图标、Windows 资源、NSIS 安装脚本
-docs/                   设计与阶段性文档
+- **Cloudflare 多账号管理**：浏览器登录授权、导入证书、账号切换、证书/配置按账号隔离
+- **隧道管理**：创建、删除、启停、运行日志、域名与路径绑定、Cloudflare DNS 自动路由
+- **域名绑定辅助**：自动读取账号已有域名后缀，只需填写前缀；本地服务拆分为协议/地址/端口并提供常用端口
+- **FRP 隧道**：服务器与映射管理、frpc 启停、日志、配置预览
+- **ClouDNS**：自动读取账号域名列表、CNAME 记录增删
+- **凭据与 SSH**：Service Token 使用 Windows DPAPI 加密保存，生成 SSH 配置预览与包装脚本
+- **系统集成**：关闭到托盘、开机自启、登录浏览器选择
+- **安装包**：当前用户一键安装，内置 `cloudflared.exe`、WebView2 引导和卸载程序
+
+## 一键安装（Windows）
+
+1. 下载 [CloudflaredClient-Setup-1.0.0.exe](release/CloudflaredClient-Setup-1.0.0.exe)
+2. 双击运行，按向导完成安装（无需管理员权限）
+3. 安装完成后自动创建桌面与开始菜单快捷方式
+4. 首次使用时在客户端内完成 Cloudflare 授权
+
+校验文件：[release/SHA256SUMS.txt](release/SHA256SUMS.txt)
+
+> 安装包未进行代码签名，首次运行 Windows SmartScreen 可能提示“未知发布者”，请选择“更多信息 → 仍要运行”。
+>
+> 环境要求：Windows 10/11 x64。FRP 功能需要自行准备 `frpc.exe` 并在客户端中配置路径。
+
+## 项目结构
+
+```text
+.
+├── main.go                    Wails 入口、系统托盘与桌面事件
+├── services/                  业务服务层
+├── internal/                  核心模块（账号、cfd、cloudns、frpstore、proxy 等）
+├── frontend/                  前端源码、样式与隔离 UI 测试
+│   ├── src/main.js
+│   ├── public/
+│   ├── bindings/              Wails 生成的前端调用绑定
+│   └── tests/
+├── build/                     图标、平台构建资源、NSIS 安装脚本
+├── docs/                      设计文档与界面预览
+├── release/                   发布安装包与校验文件
+└── .github/                   CI、Issue 模板与 PR 模板
 ```
 
 ## 开发与测试
 
-```bash
-# 生成 Wails 前端绑定并构建前端
-wails3 generate bindings -clean=true -time-type=Date
-npm --prefix frontend run build
+### 环境要求
 
-# 运行后端测试
+- Windows 10/11 x64
+- Go 1.26+
+- Node.js 24+
+- Wails v3 CLI（修改 Go 服务接口并重新生成绑定时需要）
+
+### 运行测试
+
+```bash
 go test -count=1 ./internal/... ./services/
 go vet ./internal/... ./services/
 
-# 运行前端隔离回归测试（需要 Python + Playwright + Edge）
+# 前端隔离回归测试（需要 Python、Playwright 与 Microsoft Edge）
 python frontend/tests/ui_regression.py
 ```
 
-## 构建 Windows 程序
+### 本地开发
 
 ```bash
+# 安装前端依赖
+npm ci --prefix frontend
+
+# 如果修改了 Go 服务方法，重新生成 Wails 绑定
+wails3 generate bindings -clean=true -time-type=Date
+
+# 启动开发模式
+wails3 dev -config ./build/config.yml
+```
+
+## 构建
+
+### 构建前端与主程序
+
+```bash
+npm ci --prefix frontend
+npm run build --prefix frontend
+
 cd build
 wails3 generate syso -arch amd64 -icon windows/icon.ico \
   -manifest windows/wails.exe.manifest -info windows/info.json \
   -out ../wails_windows_amd64.syso
 cd ..
+
 go build -tags production -trimpath -buildvcs=false \
   -ldflags="-w -s -H windowsgui" -o bin/cloudflared-client.exe
 rm -f wails_windows_amd64.syso
 ```
 
-## 构建一键安装包
+### 构建一键安装包
 
-1. 将 `cloudflared.exe`、主程序放入 `dist/win-installer/stage/`；
-2. 把 WebView2 引导程序 `MicrosoftEdgeWebview2Setup.exe` 和 `README.txt` 放入同一目录；
-3. 使用 NSIS 编译 `build/windows/nsis/cloudflared-client.nsi`。
+1. 准备安装暂存目录 `dist/win-installer/stage/`，放入：
+   - `cloudflared-client.exe`
+   - `cloudflared.exe`（官方 Windows AMD64 版本）
+   - `MicrosoftEdgeWebview2Setup.exe`
+   - `README.txt`
+2. 使用 NSIS 编译 `build/windows/nsis/cloudflared-client.nsi`
 
-安装包为当前用户安装到 `%LOCALAPPDATA%\Programs\CloudflaredClient`，自动创建桌面/开始菜单快捷方式并提供卸载程序；卸载时可选择是否删除本机账号与配置数据。
+安装包默认安装到 `%LOCALAPPDATA%\Programs\CloudflaredClient`，并注册当前用户卸载项。
 
-## 本地数据位置
+## 安全与隐私
 
-运行数据保存在 `%LOCALAPPDATA%\cloudflared-client`，包括：
+- 账号证书、隧道凭据、ClouDNS 密码、设置等运行数据保存在 `%LOCALAPPDATA%\cloudflared-client`
+- ClouDNS 密码与 Service Token 使用 Windows DPAPI 加密，仅当前 Windows 用户可解密
+- 源码、仓库和安装包中不包含任何真实账号、证书、配置、DNS 记录或本机路径
+- 提交 Issue、日志或截图前，请移除真实域名、账号 ID、证书和 Token
+- 漏洞报告方式见 [SECURITY.md](SECURITY.md)
 
-- `accounts.json` 与 `accounts/<accountId>/`：账号证书、隧道凭据和配置
-- `settings.json`：客户端设置
-- `clouddns.json`：ClouDNS 账号（密码使用 DPAPI 加密）
-- `frp/`：FRP 配置
+## 贡献
 
-这些文件不会包含在源码仓库或安装包中。请勿将真实证书、账号数据或配置文件提交到 Git。
+欢迎提交 Issue 和 Pull Request。参与开发前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+## 发布版本
+
+- 当前版本：`v1.0.0`
+- 安装包：[release/CloudflaredClient-Setup-1.0.0.exe](release/CloudflaredClient-Setup-1.0.0.exe)
+- 变更记录：[CHANGELOG.md](CHANGELOG.md)
+
+## 推送到 GitHub
+
+仓库已初始化为本地 Git 仓库：
+
+```bash
+git remote add origin https://github.com/<your-account>/<your-repo>.git
+git push -u origin main
+git push origin --tags
+```
+
+## 致谢与第三方组件
+
+- [Cloudflare cloudflared](https://github.com/cloudflare/cloudflared)（Apache-2.0，安装包内置 Windows 版本）
+- [Wails v3](https://github.com/wailsapp/wails)（MIT）
+- 详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+
+## 许可证
+
+本项目源码采用 [MIT License](LICENSE)。

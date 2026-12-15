@@ -1,0 +1,66 @@
+name: 问题反馈
+description: 报告客户端 Bug 或异常行为
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。请勿在 Issue 中粘贴 `cert.pem`、账号凭据、API Token、真实域名、隧道配置或本机路径，如需演示请使用 `example.com` 等通用示例。
+  - type: input
+    id: version
+    attributes:
+      label: 客户端版本
+      placeholder: "例如 1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows 版本
+      placeholder: "例如 Windows 11 23H2 x64"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 受影响模块
+      options:
+        - Cloudflare 隧道
+        - 账号/登录授权
+        - 域名绑定/DNS
+        - FRP 隧道
+        - ClouDNS
+        - 凭据与 SSH
+        - 设置/托盘/自启
+        - 安装/卸载
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 请使用通用示例域名和信息描述复现过程。
+      placeholder: |
+        1. 打开 ...
+        2. 点击 ...
+        3. 出现 ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为
+      render: text
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志或截图
+      description: 请先移除真实域名、账号 ID、证书、Token 和本机路径。
+      render: text
