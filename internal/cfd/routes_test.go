@@ -84,7 +84,7 @@ func TestRouteHostnamesReportsAPIErrorWithoutLeakingToken(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	c := Client{CertPath: writeTestOriginCert(t, "zone123", "super-secret-token"), APIBase: srv.URL}
+	c := Client{CertPath: writeTestOriginCert(t, "zone123", "demo-test-token"), APIBase: srv.URL}
 	_, err := c.RouteHostnames(context.Background())
 	if err == nil {
 		t.Fatal("expected error")
@@ -92,7 +92,7 @@ func TestRouteHostnamesReportsAPIErrorWithoutLeakingToken(t *testing.T) {
 	if !strings.Contains(err.Error(), "bad zone") {
 		t.Fatalf("error = %v", err)
 	}
-	if strings.Contains(err.Error(), "super-secret-token") {
+	if strings.Contains(err.Error(), "demo-test-token") {
 		t.Fatalf("error leaked token: %v", err)
 	}
 }
@@ -158,7 +158,7 @@ func TestZoneNamesFallsBackToZoneDetailWhenListDenied(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	c := Client{CertPath: writeTestOriginCert(t, "zone123", "super-secret-token"), APIBase: srv.URL}
+	c := Client{CertPath: writeTestOriginCert(t, "zone123", "demo-test-token"), APIBase: srv.URL}
 	got, err := c.ZoneNames(context.Background())
 	if err != nil {
 		t.Fatalf("ZoneNames: %v", err)
@@ -175,7 +175,7 @@ func TestZoneNamesReportsErrorWithoutLeakingToken(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	c := Client{CertPath: writeTestOriginCert(t, "zone123", "super-secret-token"), APIBase: srv.URL}
+	c := Client{CertPath: writeTestOriginCert(t, "zone123", "demo-test-token"), APIBase: srv.URL}
 	_, err := c.ZoneNames(context.Background())
 	if err == nil {
 		t.Fatal("expected error")
@@ -183,7 +183,7 @@ func TestZoneNamesReportsErrorWithoutLeakingToken(t *testing.T) {
 	if !strings.Contains(err.Error(), "invalid origin token") {
 		t.Fatalf("error = %v", err)
 	}
-	if strings.Contains(err.Error(), "super-secret-token") {
+	if strings.Contains(err.Error(), "demo-test-token") {
 		t.Fatalf("error leaked token: %v", err)
 	}
 }

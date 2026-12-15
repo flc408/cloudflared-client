@@ -13,7 +13,7 @@ func TestServiceTokenRoundTripAndNoPlaintextOnDisk(t *testing.T) {
 	dir := t.TempDir()
 	s := Store{Dir: dir}
 	const id = "abc123.access"
-	const secret = "SUPER-SECRET-VALUE-9f8e7d"
+	const secret = "DEMO-TEST-SECRET-VALUE"
 
 	if err := s.SaveServiceToken(id, secret); err != nil {
 		t.Fatalf("Save: %v", err)

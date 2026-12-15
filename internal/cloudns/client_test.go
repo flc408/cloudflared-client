@@ -13,7 +13,7 @@ import (
 
 func TestStoreEncryptsPassword(t *testing.T) {
 	s := &Store{DataDir: t.TempDir()}
-	acc, err := s.Save("测试", "123", "super-secret")
+	acc, err := s.Save("测试", "123", "demo-password")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -24,14 +24,14 @@ func TestStoreEncryptsPassword(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(string(b), "super-secret") {
+	if strings.Contains(string(b), "demo-password") {
 		t.Fatal("password must not be stored in plaintext")
 	}
 	authID, password, err := s.Credentials(acc.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if authID != "123" || password != "super-secret" {
+	if authID != "123" || password != "demo-password" {
 		t.Fatalf("credentials = %q %q", authID, password)
 	}
 }

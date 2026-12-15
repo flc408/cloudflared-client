@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-const fakeSecret = "SUPER-SECRET-VALUE-9f8e7d"
+const fakeSecret = "DEMO-TEST-SECRET-VALUE"
 
 func TestSSHConfigBlockContainsProxyCommandAndNoSecret(t *testing.T) {
 	out := SSHConfigBlock(Host{

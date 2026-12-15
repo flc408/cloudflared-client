@@ -11,7 +11,7 @@ import (
 	"cloudflared-client/internal/store"
 )
 
-const testSecret = "SUPER-SECRET-VALUE-9f8e7d"
+const testSecret = "DEMO-TEST-SECRET-VALUE"
 
 func newTestCredentialService(t *testing.T) *CredentialService {
 	t.Helper()
