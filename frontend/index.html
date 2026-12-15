@@ -17,6 +17,7 @@
     <symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5zM8.5 12l2.5 2.5 5-5"/></symbol>
     <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
     <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1.4 7M20 4v6h-6"/></symbol>
+    <symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z"/></symbol>
     <symbol id="cloud-route" viewBox="0 0 168 92">
         <path fill="#e9f1ec" d="M38 43c0-20 22-35 45-31 25 5 48 18 43 42S97 85 72 79C50 74 38 61 38 43Z"/>
         <g stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -38,6 +39,7 @@
         </div>
         <nav class="nav" aria-label="主导航">
             <button class="nav-item" data-page="tunnels" aria-current="page"><svg aria-hidden="true"><use href="#tunnel"/></svg>隧道</button>
+            <button class="nav-item" data-page="quick"><svg aria-hidden="true"><use href="#bolt"/></svg>临时隧道</button>
             <button class="nav-item" data-page="frp"><svg aria-hidden="true"><use href="#desktop"/></svg>FRP 隧道</button>
             <button class="nav-item" data-page="clouddns"><svg aria-hidden="true"><use href="#routes"/></svg>DNS 记录</button>
             <button class="nav-item" data-page="ingress"><svg aria-hidden="true"><use href="#routes"/></svg>端口规则</button>
@@ -89,6 +91,63 @@
                 <svg aria-hidden="true"><use href="#cloud-route"/></svg>
                 <h2>暂无隧道</h2><p>点击「新建隧道」创建第一条隧道。</p>
             </div>
+        </section>
+        <section class="page" id="page-quick">
+            <header class="page-head">
+                <div><h1>临时隧道</h1><p>无需域名和 Cloudflare 账号，立即获得临时公网地址</p></div>
+            </header>
+            <div class="notice" id="quick-notice" role="status" hidden></div>
+            <section class="card quick-card">
+                <h2><svg aria-hidden="true"><use href="#bolt"/></svg>快速暴露本机服务</h2>
+                <p class="hint quick-desc">由 Cloudflare Quick Tunnel 提供临时公网地址，地址格式为 <span class="mono">https://随机名称.trycloudflare.com</span>，无需登录账号或准备域名。</p>
+                <div class="service-grid quick-service-grid" id="quick-service-builder">
+                    <label class="field">协议
+                        <select id="quick-protocol">
+                            <option value="http">HTTP</option>
+                            <option value="https">HTTPS</option>
+                        </select>
+                    </label>
+                    <label class="field">本机地址
+                        <input id="quick-host" type="text" autocomplete="off" spellcheck="false" placeholder="127.0.0.1" value="127.0.0.1">
+                    </label>
+                    <label class="field">端口
+                        <input id="quick-port" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="8080">
+                    </label>
+                </div>
+                <div class="port-presets" id="quick-port-presets" aria-label="常用端口">
+                    <span class="hint">常用端口</span>
+                    <button type="button" class="port-chip" data-quick-port-preset="8080">8080</button>
+                    <button type="button" class="port-chip" data-quick-port-preset="3000">3000</button>
+                    <button type="button" class="port-chip" data-quick-port-preset="5173">5173</button>
+                    <button type="button" class="port-chip" data-quick-port-preset="8000">8000</button>
+                    <button type="button" class="port-chip" data-quick-port-preset="22">22</button>
+                </div>
+                <p class="hint" id="quick-service-preview">默认本机地址 127.0.0.1，只需填写端口。</p>
+                <div class="actions quick-actions">
+                    <button class="btn primary" id="btn-quick-start" type="button"><svg aria-hidden="true"><use href="#bolt"/></svg><span id="quick-start-label">启动临时隧道</span></button>
+                    <button class="btn danger" id="btn-quick-stop" type="button" hidden>停止临时隧道</button>
+                </div>
+            </section>
+            <section class="card quick-result-card" id="quick-result" hidden>
+                <div class="quick-result-head">
+                    <div>
+                        <h2><svg aria-hidden="true"><use href="#routes"/></svg>临时公网地址</h2>
+                        <p class="hint" id="quick-result-subtitle"></p>
+                    </div>
+                    <span class="tunnel-status" id="quick-status"><i></i>未启动</span>
+                </div>
+                <div class="quick-url-row" id="quick-url-row" hidden>
+                    <input id="quick-url" type="text" class="mono" readonly aria-label="临时公网地址">
+                    <button class="btn" id="btn-quick-copy" type="button">复制</button>
+                    <button class="btn" id="btn-quick-open" type="button">打开</button>
+                </div>
+                <p class="hint" id="quick-local-summary"></p>
+                <div class="quick-log-head">
+                    <span class="hint">实时日志（最近 200 行）</span>
+                </div>
+                <pre class="log-output quick-log-output" id="quick-logs">暂无日志</pre>
+            </section>
+            <p class="hint quick-warning"><svg aria-hidden="true"><use href="#shield"/></svg>临时隧道地址无需认证即可公网访问，每次重启都会变化；请只用于临时演示、远程调试或个人测试，不要暴露敏感服务。</p>
         </section>
         <section class="page" id="page-frp">
             <header class="page-head">

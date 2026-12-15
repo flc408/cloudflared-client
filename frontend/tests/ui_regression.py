@@ -95,6 +95,76 @@ def test_account_switch_late_response():
         assert not errors, errors
 
 
+def test_quick_tunnel_flow():
+    fixture = {"quickTunnel": {"running": False, "starting": False, "url": "", "localService": "", "startedAt": "", "error": ""}}
+    with open_page(fixture) as (page, errors):
+        page.click('[data-page="quick"]')
+        page.wait_for_selector("#page-quick.active")
+        page.click('[data-quick-port-preset="8080"]')
+        assert page.input_value("#quick-port") == "8080"
+        assert "http://127.0.0.1:8080" in page.text_content("#quick-service-preview")
+        page.click("#btn-quick-start")
+        page.wait_for_function("() => window.__calls.some(c => c.name === 'QuickTunnel.Start')")
+        calls = page.evaluate("() => window.__calls.filter(c => c.name === 'QuickTunnel.Start')")
+        assert calls[-1] == {"name": "QuickTunnel.Start", "args": ["http://127.0.0.1:8080"]}, calls
+        page.wait_for_function("() => !document.getElementById('quick-result').hidden")
+        page.wait_for_function("() => document.getElementById('quick-status').textContent.includes('正在')")
+        assert page.is_disabled("#btn-quick-start")
+        assert not page.locator("#btn-quick-stop").is_hidden()
+        page.evaluate(
+            """() => {
+                window.__state.quickTunnel = {
+                    running: true, starting: false, url: "https://demo-quick.trycloudflare.com",
+                    localService: "http://127.0.0.1:8080", startedAt: "2026-12-16T00:00:00Z", error: "",
+                };
+                window.__state.quickLogs = "INF Requesting new quick Tunnel\\nhttps://demo-quick.trycloudflare.com";
+            }"""
+        )
+        page.wait_for_function(
+            "() => document.getElementById('quick-url').value === 'https://demo-quick.trycloudflare.com'",
+            timeout=4000,
+        )
+        assert "运行中" in page.text_content("#quick-status")
+        assert not page.locator("#quick-url-row").is_hidden()
+        assert "demo-quick" in page.text_content("#quick-logs")
+        page.evaluate(
+            """() => {
+                Object.defineProperty(navigator, "clipboard", {
+                    value: { writeText: async (t) => { window.__copied = t; } },
+                    configurable: true,
+                });
+            }"""
+        )
+        page.click("#btn-quick-copy")
+        page.wait_for_function("() => window.__copied === 'https://demo-quick.trycloudflare.com'")
+        page.click("#btn-quick-open")
+        page.wait_for_function("() => window.__calls.some(c => c.name === 'QuickTunnel.OpenURL')")
+        page.click("#btn-quick-stop")
+        page.wait_for_function("() => window.__calls.some(c => c.name === 'QuickTunnel.Stop')")
+        page.wait_for_function("() => document.getElementById('quick-status').textContent.includes('已停止')")
+        assert page.locator("#btn-quick-stop").is_hidden()
+        assert page.is_enabled("#btn-quick-start")
+        assert not errors, errors
+
+
+def test_quick_tunnel_start_error_is_shown():
+    fixture = {"quickTunnel": {"running": False, "starting": False, "url": "", "localService": "", "startedAt": "", "error": ""}}
+    with open_page(fixture) as (page, errors):
+        page.click('[data-page="quick"]')
+        page.wait_for_selector("#page-quick.active")
+        page.evaluate(
+            """() => {
+                window.__hooks.QuickTunnelStart = async () => { throw new Error("quick tunnel provisioning failed: 429"); };
+            }"""
+        )
+        page.fill("#quick-port", "3000")
+        page.click("#btn-quick-start")
+        page.wait_for_function("() => !document.getElementById('quick-notice').hidden")
+        assert "429" in page.text_content("#quick-notice")
+        assert page.is_enabled("#btn-quick-start")
+        assert not errors, errors
+
+
 def test_logs_refresh_and_stop_after_close():
     fixture = {
         "tunnels": {"a": [tunnel("Dashboard", "project-0.example.org", "http://127.0.0.1:8080")]},
@@ -701,6 +771,8 @@ def main() -> int:
         os.environ["UI_SCREENS_DIR"] = args.screens_dir
     tests = [
         ("account_switch", test_account_switch_late_response),
+        ("quick_tunnel", test_quick_tunnel_flow),
+        ("quick_error", test_quick_tunnel_start_error_is_shown),
         ("logs", test_logs_refresh_and_stop_after_close),
         ("static_cards", test_static_cards_do_not_rewrite_dom),
         ("narrow_layout", test_narrow_layout_no_crop),

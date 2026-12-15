@@ -514,6 +514,73 @@ export class LoginState {
     }
 }
 
+export class QuickTunnelState {
+    /**
+     * Creates a new QuickTunnelState instance.
+     * @param {Partial<QuickTunnelState>} [$$source = {}] - The source object to create the QuickTunnelState.
+     */
+    constructor($$source = {}) {
+        if (!("running" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["running"] = false;
+        }
+        if (!("starting" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["starting"] = false;
+        }
+        if (!("url" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["url"] = "";
+        }
+        if (!("localService" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["localService"] = "";
+        }
+        if (!("startedAt" in $$source)) {
+            /**
+             * @member
+             * @type {Date}
+             */
+            this["startedAt"] = new Date("0001-01-01T00:00:00.000Z");
+        }
+        if (!("error" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["error"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new QuickTunnelState instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {QuickTunnelState}
+     */
+    static createFrom($$source = {}) {
+        const $$createField4_0 = $Create.DateFromTime;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("startedAt" in $$parsedSource) {
+            $$parsedSource["startedAt"] = $$createField4_0($$parsedSource["startedAt"]);
+        }
+        return new QuickTunnelState(/** @type {Partial<QuickTunnelState>} */($$parsedSource));
+    }
+}
+
 export class TunnelList {
     /**
      * Creates a new TunnelList instance.

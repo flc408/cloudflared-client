@@ -60,6 +60,7 @@ func main() {
 	cloudDNSService := &services.CloudDNSService{Store: &cloudns.Store{DataDir: st.Dir}}
 	appSettings := mustSettings(st)
 	frpService := &services.FrpService{Store: &frpstore.Store{DataDir: st.Dir}, Settings: st, FrpcExe: appSettings.FrpcExe}
+	quickTunnel := &services.QuickTunnelService{Exe: cloudflaredExe, Store: st}
 
 	app := application.New(application.Options{
 		Name:        "cloudflared-client",
@@ -72,6 +73,7 @@ func main() {
 			application.NewService(accountService),
 			application.NewService(cloudDNSService),
 			application.NewService(frpService),
+			application.NewService(quickTunnel),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),

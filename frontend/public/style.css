@@ -550,3 +550,16 @@ th:first-child, td:first-child { padding-left: 0; }
     * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
     .spinner { animation-duration: 1.8s !important; }
 }
+
+.quick-card, .quick-result-card { display: grid; gap: 14px; }
+.quick-desc { font-weight: 400; }
+.quick-service-grid { margin-top: 2px; }
+.quick-card .actions { justify-content: flex-start; }
+.quick-result-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.quick-url-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.quick-url-row input { flex: 1 1 260px; color: var(--pine); font-weight: 600; }
+.quick-url-row .btn { flex: none; }
+.quick-log-head { margin-top: 2px; }
+.quick-log-output { margin: 0; max-height: 220px; }
+.quick-warning { margin-top: 16px; align-items: flex-start; }
+.quick-result-head .tunnel-status { margin-top: 3px; }

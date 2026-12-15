@@ -19,6 +19,7 @@ SERVICES = {
     "accountservice.js": ("Accounts", ["Active", "Import", "List", "SetActive"]),
     "clouddnsservice.js": ("CloudDNS", ["AddCNAME", "DeleteRecord", "ListAccounts", "ListRecords", "ListZones", "SaveAccount"]),
     "frpservice.js": ("Frp", ["ConfigPreview", "DeleteProxy", "DeleteServer", "FrpcStatus", "ListProxies", "ListServers", "Logs", "Runtime", "SaveProxy", "SaveServer", "SetFrpcExe", "Start", "Stop", "WriteConfig"]),
+    "quicktunnelservice.js": ("QuickTunnel", ["Logs", "OpenURL", "Start", "Status", "Stop"]),
 }
 
 MODULE_JS = {
@@ -63,6 +64,8 @@ window.__state = {{
     dnsRecords: FIXTURE.dnsRecords || {{}},
     ingressConfig: FIXTURE.ingressConfig || {{ tunnel: "", credentialsFile: "", ingress: [] }},
     desktopSettings: FIXTURE.desktopSettings || {{ minimizeToTray: false, launchAtStartup: false }},
+    quickTunnel: FIXTURE.quickTunnel || {{ running: false, starting: false, url: "", localService: "", startedAt: "", error: "" }},
+    quickLogs: FIXTURE.quickLogs || "",
     tunnelLog: [],
 }};
 window.__calls = [];
@@ -200,6 +203,37 @@ window.__mocks = {{
         Start: async (...a) => {{ rec("Frp.Start", a); }},
         Stop: async (...a) => {{ rec("Frp.Stop", a); }},
         WriteConfig: async () => "config.toml",
+    }},
+    QuickTunnel: {{
+        Logs: async () => {{
+            if (window.__hooks.QuickTunnelLogs) return window.__hooks.QuickTunnelLogs();
+            return window.__state.quickLogs;
+        }},
+        OpenURL: async () => {{
+            rec("QuickTunnel.OpenURL", []);
+            if (window.__hooks.QuickTunnelOpenURL) return window.__hooks.QuickTunnelOpenURL();
+        }},
+        Start: async (service) => {{
+            rec("QuickTunnel.Start", [service]);
+            if (window.__hooks.QuickTunnelStart) return window.__hooks.QuickTunnelStart(service);
+            window.__state.quickTunnel = {{
+                running: true, starting: true, url: "", localService: service,
+                startedAt: "2026-12-16T00:00:00Z", error: "",
+            }};
+            return clone(window.__state.quickTunnel);
+        }},
+        Status: async () => {{
+            if (window.__hooks.QuickTunnelStatus) return window.__hooks.QuickTunnelStatus();
+            return clone(window.__state.quickTunnel);
+        }},
+        Stop: async () => {{
+            rec("QuickTunnel.Stop", []);
+            if (window.__hooks.QuickTunnelStop) return window.__hooks.QuickTunnelStop();
+            window.__state.quickTunnel = {{
+                ...window.__state.quickTunnel, running: false, starting: false, url: "", error: "",
+            }};
+            return clone(window.__state.quickTunnel);
+        }},
     }},
 }};
 {extra}

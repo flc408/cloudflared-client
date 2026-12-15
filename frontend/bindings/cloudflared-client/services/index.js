@@ -7,6 +7,7 @@ import * as CloudDNSService from "./clouddnsservice.js";
 import * as CredentialService from "./credentialservice.js";
 import * as FrpService from "./frpservice.js";
 import * as IngressService from "./ingressservice.js";
+import * as QuickTunnelService from "./quicktunnelservice.js";
 import * as SettingsService from "./settingsservice.js";
 import * as TunnelService from "./tunnelservice.js";
 export {
@@ -15,6 +16,7 @@ export {
     CredentialService,
     FrpService,
     IngressService,
+    QuickTunnelService,
     SettingsService,
     TunnelService
 };
@@ -28,6 +30,7 @@ export {
     FrpProxyView,
     FrpServerView,
     LoginState,
+    QuickTunnelState,
     TunnelList,
     TunnelRoute,
     TunnelRuntime,

@@ -5,6 +5,7 @@ import * as Settings from "../bindings/cloudflared-client/services/settingsservi
 import * as Accounts from "../bindings/cloudflared-client/services/accountservice.js";
 import * as CloudDNS from "../bindings/cloudflared-client/services/clouddnsservice.js";
 import * as Frp from "../bindings/cloudflared-client/services/frpservice.js";
+import * as QuickTunnel from "../bindings/cloudflared-client/services/quicktunnelservice.js";
 import { Dialogs } from "@wailsio/runtime";
 
 const $ = (id) => document.getElementById(id);
@@ -828,6 +829,235 @@ $("frp-cards").addEventListener("click", async (ev) => {
 
 $("frp-log-dialog").addEventListener("close", resetFrpLogState);
 
+/* ---------- Quick Tunnel (trycloudflare.com) ---------- */
+let quickState = { running: false, starting: false, url: "", localService: "", startedAt: "", error: "" };
+let quickTimer = null;
+let quickSeq = 0;
+let quickBusy = false;
+let quickLastError = "";
+
+function stopQuickPolling() {
+    clearTimeout(quickTimer);
+    quickTimer = null;
+}
+
+function quickPollingNeeded() {
+    return !document.hidden
+        && $("page-quick").classList.contains("active")
+        && (quickState.running || quickState.starting);
+}
+
+function scheduleQuickPolling() {
+    stopQuickPolling();
+    if (!quickPollingNeeded()) return;
+    quickTimer = setTimeout(pollQuickTunnel, 1000);
+}
+
+function updateQuickPreview() {
+    const protocol = $("quick-protocol").value;
+    const host = $("quick-host").value.trim() || "127.0.0.1";
+    const port = $("quick-port").value.trim();
+    $("quick-service-preview").textContent = port
+        ? `将暴露 ${protocol}://${host}:${port}`
+        : `默认本机地址 ${host}，只需填写端口。`;
+}
+
+function composeQuickService() {
+    const protocol = $("quick-protocol").value;
+    const host = $("quick-host").value.trim();
+    const port = $("quick-port").value.trim();
+    if (!host) return { error: "请填写本机地址，例如 127.0.0.1" };
+    if (/\s|\//.test(host)) return { error: "本机地址不能包含空白或斜杠" };
+    const portNum = Number(port);
+    if (!/^\d+$/.test(port) || portNum < 1 || portNum > 65535) return { error: "端口需为 1-65535 的数字" };
+    return { service: `${protocol}://${host}:${port}` };
+}
+
+function applyQuickState(next) {
+    const st = { running: false, starting: false, url: "", localService: "", startedAt: "", error: "", ...(next || {}) };
+    quickState = st;
+    const showResult = st.running || st.starting || st.url || st.error || (st.localService && st.startedAt);
+    $("quick-result").hidden = !showResult;
+    const status = $("quick-status");
+    if (st.starting) {
+        status.className = "tunnel-status";
+        status.innerHTML = '<span class="spinner" aria-hidden="true"></span>正在申请临时地址…';
+    } else if (st.running && st.url) {
+        status.className = "tunnel-status online";
+        status.innerHTML = "<i></i>运行中";
+    } else if (st.error) {
+        status.className = "tunnel-status error";
+        status.innerHTML = "<i></i>启动失败";
+    } else if (st.running) {
+        status.className = "tunnel-status online";
+        status.innerHTML = "<i></i>运行中";
+    } else {
+        status.className = "tunnel-status";
+        status.innerHTML = "<i></i>已停止";
+    }
+    $("quick-url-row").hidden = !st.url;
+    $("quick-url").value = st.url || "";
+    if (st.starting) {
+        $("quick-result-subtitle").textContent = "正在向 Cloudflare 申请临时公网地址，请稍候…";
+    } else if (st.url) {
+        $("quick-result-subtitle").textContent = "公网地址已生成，可直接复制分享或在浏览器打开";
+    } else if (st.error) {
+        $("quick-result-subtitle").textContent = "临时隧道未能启动，请查看下方日志";
+    } else if (st.localService) {
+        $("quick-result-subtitle").textContent = "临时隧道已停止";
+    } else {
+        $("quick-result-subtitle").textContent = "点击上方按钮启动临时隧道";
+    }
+    const started = st.startedAt ? new Date(st.startedAt).toLocaleString("zh-CN") : "";
+    $("quick-local-summary").textContent = st.localService
+        ? `本机服务：${st.localService}${started ? ` · 启动时间：${started}` : ""}`
+        : "";
+    const startBtn = $("btn-quick-start");
+    const stopBtn = $("btn-quick-stop");
+    startBtn.disabled = quickBusy || st.running || st.starting;
+    $("quick-start-label").textContent = st.starting ? "正在创建…" : st.running ? "运行中" : "启动临时隧道";
+    stopBtn.hidden = !(st.running || st.starting);
+    stopBtn.disabled = false;
+    if (st.error) {
+        if (st.error !== quickLastError) notice("quick-notice", "error", `临时隧道：${st.error}`);
+    } else if (quickLastError) {
+        notice("quick-notice", "", "");
+    }
+    quickLastError = st.error || "";
+}
+
+async function loadQuickLogs() {
+    try {
+        const text = (await QuickTunnel.Logs()) ?? "";
+        const box = $("quick-logs");
+        const display = text || "暂无日志";
+        if (box.textContent !== display) {
+            const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 36;
+            box.textContent = display;
+            if (atBottom) box.scrollTop = box.scrollHeight;
+        }
+    } catch {}
+}
+
+async function pollQuickTunnel() {
+    quickTimer = null;
+    if (!quickPollingNeeded()) return;
+    const seq = ++quickSeq;
+    try {
+        const st = await QuickTunnel.Status();
+        if (seq !== quickSeq || currentPage() !== "quick") return;
+        applyQuickState(st);
+        await loadQuickLogs();
+    } catch {}
+    if (seq === quickSeq && quickPollingNeeded()) scheduleQuickPolling();
+}
+
+async function loadQuickTunnel() {
+    stopQuickPolling();
+    const seq = ++quickSeq;
+    try {
+        const st = await QuickTunnel.Status();
+        if (seq !== quickSeq || currentPage() !== "quick") return;
+        applyQuickState(st);
+        await loadQuickLogs();
+    } catch (e) {
+        if (seq === quickSeq) notice("quick-notice", "error", errText(e));
+    } finally {
+        if (seq === quickSeq) scheduleQuickPolling();
+    }
+}
+
+$("quick-protocol").addEventListener("change", updateQuickPreview);
+for (const id of ["quick-host", "quick-port"]) $(id).addEventListener("input", updateQuickPreview);
+$("quick-port-presets").addEventListener("click", (ev) => {
+    const chip = ev.target.closest("[data-quick-port-preset]");
+    if (!chip) return;
+    $("quick-port").value = chip.dataset.quickPortPreset;
+    updateQuickPreview();
+    $("quick-port").focus();
+});
+
+$("btn-quick-start").addEventListener("click", async () => {
+    if (quickBusy || quickState.running || quickState.starting) return;
+    const composed = composeQuickService();
+    if (composed.error) {
+        notice("quick-notice", "error", composed.error);
+        (composed.error.includes("本机地址") ? $("quick-host") : $("quick-port")).focus();
+        return;
+    }
+    quickBusy = true;
+    quickLastError = "";
+    notice("quick-notice", "", "");
+    try {
+        const st = await QuickTunnel.Start(composed.service);
+        if (st) applyQuickState(st);
+        else await loadQuickTunnel();
+        await loadQuickLogs();
+        toast("正在创建临时隧道…");
+        scheduleQuickPolling();
+    } catch (e) {
+        notice("quick-notice", "error", errText(e));
+    } finally {
+        quickBusy = false;
+        if (!quickState.running && !quickState.starting) {
+            try {
+                const st = await QuickTunnel.Status();
+                if (st) applyQuickState(st);
+            } catch {}
+        } else {
+            applyQuickState(quickState);
+        }
+    }
+});
+
+$("btn-quick-stop").addEventListener("click", async () => {
+    if (quickBusy) return;
+    quickBusy = true;
+    $("btn-quick-stop").disabled = true;
+    try {
+        await QuickTunnel.Stop();
+        notice("quick-notice", "", "");
+        quickLastError = "";
+        toast("临时隧道已停止");
+        const st = await QuickTunnel.Status();
+        applyQuickState(st);
+        await loadQuickLogs();
+    } catch (e) {
+        notice("quick-notice", "error", errText(e));
+    } finally {
+        quickBusy = false;
+        $("btn-quick-stop").disabled = false;
+        applyQuickState(quickState);
+        scheduleQuickPolling();
+    }
+});
+
+$("btn-quick-copy").addEventListener("click", async () => {
+    const url = $("quick-url").value.trim();
+    if (!url) return;
+    try {
+        await navigator.clipboard.writeText(url);
+        toast("已复制临时公网地址");
+    } catch {
+        $("quick-url").focus();
+        $("quick-url").select();
+        try {
+            document.execCommand("copy");
+            toast("已复制临时公网地址");
+        } catch {
+            notice("quick-notice", "error", "复制失败，请手动选择地址复制");
+        }
+    }
+});
+
+$("btn-quick-open").addEventListener("click", async () => {
+    try {
+        await QuickTunnel.OpenURL();
+    } catch (e) {
+        notice("quick-notice", "error", errText(e));
+    }
+});
+
 /* ---------- ClouDNS ---------- */
 let dnsAccounts = [];
 let dnsRecords = [];
@@ -1062,6 +1292,10 @@ function cancelPageLoads(page) {
         tunnelLoading = false;
         setTunnelLoading(false);
     }
+    if (page === "quick") {
+        stopQuickPolling();
+        ++quickSeq;
+    }
     if (page === "frp") {
         stopFrpPolling();
         ++frpLoadSeq;
@@ -1095,6 +1329,7 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
         btn.setAttribute('aria-current', 'page');
         document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === `page-${page}`));
         if (page === "tunnels") loadTunnels();
+        if (page === "quick") loadQuickTunnel();
         if (page === "frp") loadFrp();
         if (page === "clouddns") loadCloudDNS();
         if (page === "ingress") loadIngress();
@@ -1603,11 +1838,13 @@ document.addEventListener("visibilitychange", () => {
         stopRuntimePolling();
         stopLogPolling();
         stopFrpPolling();
+        stopQuickPolling();
     } else {
         if (canPollTunnels()) pollRuntime();
         if (logTunnel && $("log-dialog").open) loadLogs(true);
         if (frpActive()) refreshFrpRuntime();
         if (frpLogProxy && $("frp-log-dialog").open) loadFrpLogs(true);
+        if (currentPage() === "quick") pollQuickTunnel();
     }
 });
 

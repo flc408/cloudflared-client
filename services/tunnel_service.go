@@ -112,11 +112,7 @@ func (s *TunnelService) activePaths() (activePaths, error) {
 	return activePaths{CertPath: s.CertPath, ConfigPath: s.ConfigPath, Legacy: true}, nil
 }
 
-func (s *TunnelService) isolatedCLIConfig(paths activePaths) (string, error) {
-	base := s.Store.Dir
-	if base == "" && paths.CertPath != "" {
-		base = filepath.Dir(paths.CertPath)
-	}
+func ensureNeutralCLIConfig(base string) (string, error) {
 	if base == "" {
 		return "", errors.New("未配置客户端数据目录")
 	}
@@ -151,6 +147,17 @@ func (s *TunnelService) isolatedCLIConfig(paths activePaths) (string, error) {
 		return "", err
 	}
 	return path, nil
+}
+
+func (s *TunnelService) isolatedCLIConfig(paths activePaths) (string, error) {
+	base := s.Store.Dir
+	if base == "" && paths.CertPath != "" {
+		base = filepath.Dir(paths.CertPath)
+	}
+	if base == "" {
+		return "", errors.New("未配置客户端数据目录")
+	}
+	return ensureNeutralCLIConfig(base)
 }
 
 func (s *TunnelService) clientForPaths(paths activePaths) (cfd.Client, error) {
