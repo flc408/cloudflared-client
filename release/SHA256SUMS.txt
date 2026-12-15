@@ -1,0 +1,1 @@
+4d323e42ad87777eed4b4cef2b2d7acd437daf89549ce2e7f41152b4eb1db67a *release/CloudflaredClient-Setup-1.0.0.exe
