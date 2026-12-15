@@ -1,0 +1,34 @@
+# Build outputs
+.task/
+.wails/
+bin/
+dist/
+*.exe
+*.syso
+*.log
+
+# Frontend
+frontend/dist/
+frontend/bindings/
+frontend/node_modules/
+node_modules/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Local runtime data / secrets (never commit)
+**/accounts.json
+**/settings.json
+**/cert.pem
+**/clouddns.json
+**/service-token.json
+*.sqlite
+*.sqlite3
+*.db
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>cloudflared 客户端</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="symbols">
+    <symbol id="tunnel" viewBox="0 0 24 24"><path d="M3 20V11a9 9 0 0 1 18 0v9M7 20v-9a5 5 0 0 1 10 0v9M2 20h6m8 0h6m-10-8v2m0 3v3"/></symbol>
+    <symbol id="routes" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 6H16a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h8.5"/></symbol>
+    <symbol id="key" viewBox="0 0 24 24"><path d="M10 12A6 6 0 1 1 13 15L10 18H7v3H3v-4z"/><circle cx="16.5" cy="7.5" r="1"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
+    <symbol id="desktop" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M12 17v3m-4 0h8"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5zM8.5 12l2.5 2.5 5-5"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1.4 7M20 4v6h-6"/></symbol>
+    <symbol id="cloud-route" viewBox="0 0 168 92">
+        <path fill="#e9f1ec" d="M38 43c0-20 22-35 45-31 25 5 48 18 43 42S97 85 72 79C50 74 38 61 38 43Z"/>
+        <g stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path stroke-dasharray="3 5" d="M24 59h44c19 0 13-24 32-24h39"/>
+            <rect x="22" y="46" width="34" height="23" rx="3" fill="var(--paper)"/><path d="M39 69v6m-7 0h14m-17-22 4 4-4 4m7 0h6"/>
+            <path fill="var(--paper)" d="M111 45a10 10 0 0 1-1-20 14 14 0 0 1 27 3 8.5 8.5 0 0 1 0 17Z"/>
+            <circle cx="84" cy="47" r="3" fill="currentColor"/><path opacity=".38" d="M52 22h8m-4-4v8m68 38h6m-3-3v6M13 36h14m113 20h16"/>
+        </g>
+    </symbol>
+</svg>
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand">
+            <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
+                <path d="M4 29V18a14 14 0 0 1 28 0v11M11 29V18a7 7 0 0 1 14 0v11"/>
+                <path d="M18 19v10" stroke-width="3"/>
+            </svg>
+            cloudflared
+        </div>
+        <nav class="nav" aria-label="主导航">
+            <button class="nav-item" data-page="tunnels" aria-current="page"><svg aria-hidden="true"><use href="#tunnel"/></svg>隧道</button>
+            <button class="nav-item" data-page="frp"><svg aria-hidden="true"><use href="#desktop"/></svg>FRP 隧道</button>
+            <button class="nav-item" data-page="clouddns"><svg aria-hidden="true"><use href="#routes"/></svg>DNS 记录</button>
+            <button class="nav-item" data-page="ingress"><svg aria-hidden="true"><use href="#routes"/></svg>端口规则</button>
+            <button class="nav-item" data-page="credentials"><svg aria-hidden="true"><use href="#key"/></svg>凭据与 SSH</button>
+            <button class="nav-item" data-page="settings"><svg aria-hidden="true"><use href="#sliders"/></svg>设置</button>
+        </nav>
+        <svg class="landscape" viewBox="0 0 210 116" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+            <circle cx="149" cy="27" r="13" fill="currentColor" stroke="none" opacity=".25"/>
+            <path d="M-6 49Q24 20 57 39T118 66T216 40M-6 55Q24 26 57 45T118 72T216 46M-6 61Q24 32 57 51T118 78T216 52M-6 67Q24 38 57 57T118 84T216 58"/>
+            <path fill="var(--rail)" d="M-6 92Q42 96 91 56T171 38T216 55V118H-6Z"/>
+            <path d="M-6 98Q42 102 91 62T171 44T216 61M-6 104Q42 108 91 68T171 50T216 67M-6 110Q42 114 91 74T171 56T216 73M-6 116Q42 120 91 80T171 62T216 79M-6 122Q42 126 91 86T171 68T216 85"/>
+        </svg>
+        <div class="sidebar-foot"><svg aria-hidden="true"><use href="#desktop"/></svg>本机<span id="version">读取中</span></div>
+    </aside>
+    <main class="content">
+        <section class="page active" id="page-tunnels">
+            <header class="page-head">
+                <div><h1>隧道</h1><p>管理本机隧道与域名绑定</p></div>
+                <div class="actions">
+                    <button class="btn" id="btn-refresh-tunnels"><svg aria-hidden="true"><use href="#refresh"/></svg>刷新</button>
+                    <button class="btn primary" id="btn-new-tunnel"><svg aria-hidden="true"><use href="#plus"/></svg>新建隧道</button>
+                </div>
+            </header>
+            <div class="account-bar">
+                <label class="account-picker">Cloudflare 账号
+                    <select id="account-select" aria-label="Cloudflare 账号"></select>
+                </label>
+                <span class="pill" id="account-cert-status">检查中</span>
+                <div class="actions">
+                    <button class="btn small soft" id="btn-add-account">浏览器添加账号</button>
+                    <button class="btn small soft" id="btn-cancel-account-login" hidden>取消授权</button>
+                    <button class="btn small soft" id="btn-import-account">导入证书文件</button>
+                </div>
+            </div>
+            <div class="notice" id="tunnel-notice" role="status" hidden></div>
+            <div class="empty" id="tunnel-auth" role="status" hidden>
+                <svg aria-hidden="true"><use href="#cloud-route"/></svg>
+                <h2>尚未连接 Cloudflare</h2>
+                <p>首次使用需要在浏览器完成 Cloudflare 授权。</p>
+                <div class="actions">
+                    <button class="btn primary" id="btn-login">浏览器登录授权</button>
+                </div>
+                <p class="hint" id="login-browser-hint">登录浏览器：系统默认浏览器（可在「设置」中修改）</p>
+                <div class="notice" id="login-notice" role="status" hidden></div>
+            </div>
+            <div class="loading-state" id="tunnel-loading" role="status" hidden><span class="spinner" aria-hidden="true"></span>正在读取隧道…</div>
+            <div class="tunnel-grid" id="tunnel-cards" aria-label="隧道列表"></div>
+            <div class="empty" id="tunnel-empty" hidden>
+                <svg aria-hidden="true"><use href="#cloud-route"/></svg>
+                <h2>暂无隧道</h2><p>点击「新建隧道」创建第一条隧道。</p>
+            </div>
+        </section>
+        <section class="page" id="page-frp">
+            <header class="page-head">
+                <div><h1>FRP 隧道</h1><p>本地 frpc 配置托管，不依赖 Cloudflare DNS</p></div>
+                <div class="actions">
+                    <button class="btn" id="btn-frp-server">添加服务器</button>
+                    <button class="btn primary" id="btn-frp-add"><svg aria-hidden="true"><use href="#plus"/></svg>添加映射</button>
+                </div>
+            </header>
+            <div class="notice" id="frp-notice" role="status" hidden></div>
+            <div class="frp-toolbar">
+                <div class="field">
+                    <label for="frpc-exe">frpc.exe 路径</label>
+                    <div class="input-with-action">
+                        <input id="frpc-exe" type="text" spellcheck="false" placeholder="例如 C:\Tools\frp\frpc.exe">
+                        <button class="btn small soft" type="button" id="btn-pick-frpc">选择</button>
+                    </div>
+                </div>
+                <button class="btn" id="btn-save-frpc">保存</button>
+                <span class="pill" id="frpc-status">未设置</span>
+            </div>
+            <div class="frp-servers" id="frp-servers"></div>
+            <div class="loading-state" id="frp-loading" role="status" hidden><span class="spinner" aria-hidden="true"></span>正在读取 FRP 配置…</div>
+            <div class="tunnel-grid" id="frp-cards" aria-label="FRP 映射列表"></div>
+            <div class="empty" id="frp-empty" hidden>
+                <svg aria-hidden="true"><use href="#cloud-route"/></svg>
+                <h2>暂无 FRP 映射</h2><p>添加服务器和映射后，可在这里启停 frpc。</p>
+            </div>
+        </section>
+        <section class="page" id="page-clouddns">
+            <header class="page-head">
+                <div><h1>ClouDNS 记录</h1><p>管理外部 DNS 的 CNAME；Cloudflare Tunnel 不会代理外部域名</p></div>
+                <div class="actions">
+                    <button class="btn" id="btn-dns-account">添加账号</button>
+                    <button class="btn primary" id="btn-dns-add"><svg aria-hidden="true"><use href="#plus"/></svg>添加 CNAME</button>
+                </div>
+            </header>
+            <div class="notice" id="dns-notice" role="status" hidden></div>
+            <div class="account-bar">
+                <label class="account-picker">ClouDNS 账号
+                    <select id="dns-account-select" aria-label="ClouDNS 账号"></select>
+                </label>
+                <label class="field zone-field">域名区域
+                    <input id="dns-zone" type="text" list="dns-zone-options" autocomplete="off" spellcheck="false" placeholder="选择或输入域名">
+                    <datalist id="dns-zone-options"></datalist>
+                </label>
+                <button class="btn small soft" id="btn-dns-refresh">刷新记录</button>
+            </div>
+            <table class="table" aria-label="ClouDNS CNAME 记录">
+                <thead><tr><th>主机记录</th><th>CNAME 目标</th><th>TTL</th><th class="right">操作</th></tr></thead>
+                <tbody id="dns-rows"></tbody>
+            </table>
+            <div class="loading-state" id="dns-loading" role="status" hidden><span class="spinner" aria-hidden="true"></span>正在读取 DNS 记录…</div>
+            <div class="empty" id="dns-empty" hidden>
+                <svg aria-hidden="true"><use href="#cloud-route"/></svg>
+                <h2>暂无 CNAME 记录</h2><p>选择账号并填写域名区域后可读取记录。</p>
+            </div>
+        </section>
+        <section class="page" id="page-ingress">
+            <header class="page-head">
+                <div><h1>端口规则</h1><p>将域名映射到本机服务</p></div>
+                <div class="actions">
+                    <button class="btn" id="btn-ingress-add"><svg aria-hidden="true"><use href="#plus"/></svg>添加规则</button>
+                    <button class="btn" id="btn-ingress-validate">校验</button>
+                    <button class="btn primary" id="btn-ingress-save">保存</button>
+                </div>
+            </header>
+            <div class="notice" id="ingress-notice" role="status" hidden></div>
+            <table class="table" aria-label="端口规则">
+                <thead><tr><th>域名</th><th>路径</th><th>源站服务</th><th class="right">操作</th></tr></thead>
+                <tbody id="ingress-rows"></tbody>
+            </table>
+            <div class="loading-state" id="ingress-loading" role="status" hidden><span class="spinner" aria-hidden="true"></span>正在读取端口规则…</div>
+            <div class="empty" id="ingress-empty" hidden>
+                <svg aria-hidden="true"><use href="#cloud-route"/></svg>
+                <h2>暂无规则</h2><p>点击「添加规则」填写域名和源站地址。</p>
+            </div>
+            <p class="hint">未匹配的请求默认返回 404，无需手动添加兜底规则。</p>
+        </section>
+        <section class="page" id="page-credentials">
+            <header class="page-head"><div><h1>凭据与 SSH</h1><p>管理备用通道的访问凭据和终端配置</p></div></header>
+            <div class="notice" id="cred-notice" role="status" hidden></div>
+            <section class="card" aria-labelledby="token-title">
+                <div class="section-title">
+                    <h2 id="token-title"><svg aria-hidden="true"><use href="#key"/></svg>Service Token</h2>
+                    <span id="cred-status" role="status">检查中</span>
+                </div>
+                <div class="field-row">
+                    <label class="field">Client ID<input id="cred-id" type="text" autocomplete="off" spellcheck="false" placeholder="例如 abc123.access"></label>
+                    <label class="field">Client Secret<input id="cred-secret" type="password" autocomplete="off" placeholder="输入密钥，保存后不再显示"></label>
+                </div>
+                <div class="actions">
+                    <p class="hint"><svg aria-hidden="true"><use href="#shield"/></svg>密钥由 Windows DPAPI 加密，仅当前用户可用。</p>
+                    <button class="btn primary" id="btn-save-token">保存到本机</button>
+                </div>
+            </section>
+            <section class="card" aria-labelledby="ssh-title">
+                <h2 id="ssh-title"><svg aria-hidden="true"><use href="#terminal"/></svg>SSH 配置</h2>
+                <div class="field-row ssh-fields">
+                    <label class="field">别名<input id="ssh-alias" type="text" spellcheck="false" value="cloudflared-ssh" placeholder="例如 cloudflared-ssh"></label>
+                    <label class="field">用户<input id="ssh-user" type="text" spellcheck="false" value="Administrator"></label>
+                    <label class="field">Access 域名<input id="ssh-host" type="text" spellcheck="false" placeholder="例如 ssh.example.com"></label>
+                </div>
+                <div class="actions">
+                    <button class="btn" id="btn-preview-ssh" aria-controls="ssh-preview">生成预览</button>
+                    <button class="btn primary" id="btn-write-wrapper">写入包装脚本</button>
+                </div>
+                <pre class="code" id="ssh-preview" hidden></pre>
+            </section>
+        </section>
+        <section class="page" id="page-settings">
+            <header class="page-head"><div><h1>设置</h1><p>登录浏览器与本机环境</p></div></header>
+            <div class="notice" id="settings-notice" role="status" hidden></div>
+            <section class="card" aria-labelledby="browser-title">
+                <h2 id="browser-title"><svg aria-hidden="true"><use href="#key"/></svg>登录浏览器</h2>
+                <div class="browser-fields">
+                    <label class="field">打开 Cloudflare 授权页时使用
+                        <select id="login-browser">
+                            <option value="default">系统默认浏览器</option>
+                            <option value="edge">Microsoft Edge</option>
+                            <option value="chrome">Google Chrome</option>
+                            <option value="firefox">Mozilla Firefox</option>
+                            <option value="custom">自定义浏览器 exe</option>
+                        </select>
+                    </label>
+                    <div class="field" id="custom-browser-field" hidden>
+                        <label for="custom-browser-exe">自定义浏览器路径</label>
+                        <div class="input-with-action">
+                            <input id="custom-browser-exe" type="text" spellcheck="false" placeholder="例如 D:\Apps\browser.exe">
+                            <button class="btn small soft" type="button" id="btn-pick-browser">选择</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="actions">
+                    <p class="hint"><svg aria-hidden="true"><use href="#shield"/></svg>只影响客户端发起的授权，不修改 Windows 默认浏览器。</p>
+                    <button class="btn primary" id="btn-save-browser">保存设置</button>
+                </div>
+            </section>
+            <section class="card" aria-labelledby="desktop-integration-title">
+                <h2 id="desktop-integration-title"><svg aria-hidden="true"><use href="#desktop"/></svg>系统集成</h2>
+                <div class="settings-list">
+                    <div class="setting-row">
+                        <div class="setting-copy">
+                            <strong>关闭窗口时最小化到任务栏托盘</strong>
+                            <p class="hint">点击窗口关闭按钮后隐藏到任务栏通知区；可从托盘图标重新打开主窗口或彻底退出。</p>
+                        </div>
+                        <button class="run-switch" id="toggle-minimize-tray" type="button" role="switch" aria-checked="false" aria-label="关闭窗口时最小化到任务栏托盘" title="关闭窗口时最小化到任务栏托盘" disabled><span></span></button>
+                    </div>
+                    <div class="setting-row">
+                        <div class="setting-copy">
+                            <strong>开机自动启动</strong>
+                            <p class="hint">登录 Windows 后自动启动当前客户端，使用当前程序所在路径。</p>
+                        </div>
+                        <button class="run-switch" id="toggle-autostart" type="button" role="switch" aria-checked="false" aria-label="开机自动启动" title="开机自动启动" disabled><span></span></button>
+                    </div>
+                </div>
+            </section>
+            <section class="card">
+                <h2><svg aria-hidden="true"><use href="#desktop"/></svg>本机环境</h2>
+                <dl><dt>cloudflared 版本</dt><dd id="settings-version">读取中</dd></dl>
+            </section>
+        </section>
+    </main>
+</div>
+<dialog class="modal" id="route-dialog" aria-labelledby="route-dialog-title">
+    <form class="modal-card route-modal-card" id="route-form">
+        <header class="modal-head">
+            <div>
+                <h2 id="route-dialog-title">绑定域名</h2>
+                <p class="hint" id="route-dialog-subtitle"></p>
+            </div>
+            <button class="icon-btn" type="button" id="btn-route-close" aria-label="关闭">×</button>
+        </header>
+        <div class="notice error" id="route-dialog-notice" role="status" hidden></div>
+        <input type="hidden" id="route-tunnel">
+        <input type="hidden" id="route-hostname">
+        <div class="route-domain-block" id="route-domain-block">
+            <div class="field">
+                <label for="route-prefix">域名前缀</label>
+                <div class="domain-compose">
+                    <input id="route-prefix" type="text" autocomplete="off" spellcheck="false" placeholder="例如 app">
+                    <span class="domain-sep" aria-hidden="true">.</span>
+                    <select id="route-domain-suffix" aria-label="已有域名后缀" disabled></select>
+                </div>
+            </div>
+            <div class="domain-hint-row">
+                <p class="hint" id="route-domain-hint">选择已有域名后缀，只需填写前缀；例如输入 app 即绑定 app.你的域名。</p>
+                <button type="button" class="btn small soft" id="btn-route-domain-retry" hidden>重试</button>
+            </div>
+        </div>
+        <label class="field">路径（可选）
+            <input id="route-path" type="text" autocomplete="off" spellcheck="false" placeholder="例如 /api；留空匹配该域名全部路径">
+        </label>
+        <div class="route-service-block">
+            <div class="service-grid" id="route-service-builder">
+                <label class="field">协议
+                    <select id="route-protocol">
+                        <option value="http">HTTP</option>
+                        <option value="https">HTTPS</option>
+                        <option value="ssh">SSH</option>
+                        <option value="tcp">TCP</option>
+                        <option value="rdp">RDP</option>
+                        <option value="__custom__">自定义</option>
+                    </select>
+                </label>
+                <label class="field" id="route-service-host-field">本机地址
+                    <input id="route-service-host" type="text" autocomplete="off" spellcheck="false" placeholder="127.0.0.1">
+                </label>
+                <label class="field" id="route-port-field">端口
+                    <input id="route-port" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="8080">
+                </label>
+            </div>
+            <div class="port-presets" id="route-port-presets" aria-label="常用端口">
+                <span class="hint">常用端口</span>
+                <button type="button" class="port-chip" data-port-preset="8080">8080</button>
+                <button type="button" class="port-chip" data-port-preset="3000">3000</button>
+                <button type="button" class="port-chip" data-port-preset="5173">5173</button>
+                <button type="button" class="port-chip" data-port-preset="8000">8000</button>
+                <button type="button" class="port-chip" data-port-preset="22">22</button>
+            </div>
+            <label class="field" id="route-custom-service-field" hidden>完整本地服务地址
+                <input id="route-service" type="text" autocomplete="off" spellcheck="false" placeholder="例如 http://127.0.0.1:8080 或 ssh://localhost:22">
+            </label>
+            <p class="hint" id="route-service-preview">默认本机地址 127.0.0.1，只需填写端口。</p>
+        </div>
+        <div class="modal-actions">
+            <button class="btn" type="button" id="btn-route-cancel">取消</button>
+            <button class="btn primary" type="submit" id="btn-route-submit">保存并绑定</button>
+        </div>
+    </form>
+</dialog>
+<dialog class="modal log-modal" id="log-dialog" aria-labelledby="log-dialog-title">
+    <div class="modal-card log-card">
+        <header class="modal-head">
+            <div>
+                <h2 id="log-dialog-title">运行日志</h2>
+                <p class="hint" id="log-dialog-subtitle"></p>
+            </div>
+            <button class="icon-btn" type="button" id="btn-log-close" aria-label="关闭">×</button>
+        </header>
+        <pre class="log-output" id="log-output">暂无日志</pre>
+        <div class="modal-actions">
+            <span class="hint log-hint">仅保留最近 200 行</span>
+            <button class="btn" type="button" id="btn-log-refresh">刷新</button>
+        </div>
+    </div>
+</dialog>
+<dialog class="modal" id="dns-account-dialog" aria-labelledby="dns-account-title">
+    <form class="modal-card" id="dns-account-form">
+        <header class="modal-head">
+            <div><h2 id="dns-account-title">添加 ClouDNS 账号</h2><p class="hint">在 ClouDNS 控制台 API & Resellers → API Users 获取 Auth ID 和 Auth Password。</p></div>
+            <button class="icon-btn" type="button" data-close-dialog="dns-account-dialog" aria-label="关闭">×</button>
+        </header>
+        <div class="notice error" id="dns-account-notice" role="status" hidden></div>
+        <label class="field">账号名称<input id="dns-account-name" type="text" autocomplete="off" placeholder="例如 我的 DNS"></label>
+        <div class="field-row">
+            <label class="field">Auth ID<input id="dns-auth-id" type="text" autocomplete="off" spellcheck="false"></label>
+            <label class="field">Auth Password<input id="dns-auth-password" type="password" autocomplete="off"></label>
+        </div>
+        <div class="modal-actions">
+            <button class="btn" type="button" data-close-dialog="dns-account-dialog">取消</button>
+            <button class="btn primary" type="submit">保存账号</button>
+        </div>
+    </form>
+</dialog>
+<dialog class="modal" id="dns-record-dialog" aria-labelledby="dns-record-title">
+    <form class="modal-card" id="dns-record-form">
+        <header class="modal-head">
+            <div><h2 id="dns-record-title">添加 CNAME 记录</h2><p class="hint">CNAME 目标可以是 FRP 服务器域名或任意外部主机名。</p></div>
+            <button class="icon-btn" type="button" data-close-dialog="dns-record-dialog" aria-label="关闭">×</button>
+        </header>
+        <div class="notice error" id="dns-record-notice" role="status" hidden></div>
+        <label class="field">域名区域<input id="dns-record-zone" type="text" spellcheck="false" placeholder="例如 example.com"></label>
+        <label class="field">主机记录<input id="dns-record-host" type="text" spellcheck="false" placeholder="例如 www 或 @"></label>
+        <label class="field">CNAME 目标<input id="dns-record-target" type="text" spellcheck="false" placeholder="例如 tunnel.example.net"></label>
+        <label class="field">TTL（秒）<input id="dns-record-ttl" type="number" min="60" value="3600"></label>
+        <div class="modal-actions">
+            <button class="btn" type="button" data-close-dialog="dns-record-dialog">取消</button>
+            <button class="btn primary" type="submit">添加记录</button>
+        </div>
+    </form>
+</dialog>
+<dialog class="modal" id="frp-server-dialog" aria-labelledby="frp-server-title">
+    <form class="modal-card" id="frp-server-form">
+        <header class="modal-head">
+            <div><h2 id="frp-server-title">FRP 服务器</h2><p class="hint">填写 frps 服务地址、端口和 token；token 使用 DPAPI 加密保存。</p></div>
+            <button class="icon-btn" type="button" data-close-dialog="frp-server-dialog" aria-label="关闭">×</button>
+        </header>
+        <div class="notice error" id="frp-server-notice" role="status" hidden></div>
+        <input type="hidden" id="frp-server-id">
+        <label class="field">显示名称<input id="frp-server-name" type="text" spellcheck="false" placeholder="例如 北京线路"></label>
+        <label class="field">服务器地址<input id="frp-server-addr" type="text" spellcheck="false" placeholder="例如 vip.bj.frp.one"></label>
+        <div class="field-row">
+            <label class="field">服务端口<input id="frp-server-port" type="number" min="1" placeholder="7000"></label>
+            <label class="field">Token<input id="frp-server-token" type="password" autocomplete="off" placeholder="留空表示不修改"></label>
+        </div>
+        <div class="modal-actions">
+            <button class="btn" type="button" data-close-dialog="frp-server-dialog">取消</button>
+            <button class="btn primary" type="submit">保存服务器</button>
+        </div>
+    </form>
+</dialog>
+<dialog class="modal" id="frp-proxy-dialog" aria-labelledby="frp-proxy-title">
+    <form class="modal-card" id="frp-proxy-form">
+        <header class="modal-head">
+            <div><h2 id="frp-proxy-title">添加 FRP 映射</h2><p class="hint">一个映射对应一个独立 frpc 配置，可单独启停。</p></div>
+            <button class="icon-btn" type="button" data-close-dialog="frp-proxy-dialog" aria-label="关闭">×</button>
+        </header>
+        <div class="notice error" id="frp-proxy-notice" role="status" hidden></div>
+        <input type="hidden" id="frp-proxy-id">
+        <label class="field">映射名称<input id="frp-proxy-name" type="text" spellcheck="false" placeholder="例如 web-ssh"></label>
+        <label class="field">服务器<select id="frp-proxy-server"></select></label>
+        <div class="field-row">
+            <label class="field">类型<select id="frp-proxy-type"><option value="tcp">TCP</option><option value="http">HTTP</option><option value="https">HTTPS</option></select></label>
+            <label class="field">本地地址<input id="frp-proxy-local-ip" type="text" spellcheck="false" value="127.0.0.1"></label>
+        </div>
+        <div class="field-row">
+            <label class="field">本地端口<input id="frp-proxy-local-port" type="number" min="1" placeholder="22"></label>
+            <label class="field" id="frp-remote-port-field">远程端口<input id="frp-proxy-remote-port" type="number" min="1" placeholder="23261"></label>
+        </div>
+        <div class="port-presets" id="frp-port-presets" aria-label="常用本地端口">
+            <span class="hint">常用端口</span>
+            <button type="button" class="port-chip" data-frp-port-preset="22">22</button>
+            <button type="button" class="port-chip" data-frp-port-preset="80">80</button>
+            <button type="button" class="port-chip" data-frp-port-preset="443">443</button>
+            <button type="button" class="port-chip" data-frp-port-preset="3389">3389</button>
+            <button type="button" class="port-chip" data-frp-port-preset="8080">8080</button>
+        </div>
+        <label class="field" id="frp-domain-field" hidden>自定义域名<input id="frp-proxy-domain" type="text" spellcheck="false" placeholder="例如 app.example.com"></label>
+        <div class="modal-actions">
+            <button class="btn" type="button" data-close-dialog="frp-proxy-dialog">取消</button>
+            <button class="btn primary" type="submit">保存映射</button>
+        </div>
+    </form>
+</dialog>
+<dialog class="modal" id="frp-config-dialog" aria-labelledby="frp-config-title">
+    <div class="modal-card">
+        <header class="modal-head">
+            <div><h2 id="frp-config-title">frpc 配置预览</h2><p class="hint">Token 已脱敏。</p></div>
+            <button class="icon-btn" type="button" data-close-dialog="frp-config-dialog" aria-label="关闭">×</button>
+        </header>
+        <pre class="log-output" id="frp-config-output"></pre>
+    </div>
+</dialog>
+<dialog class="modal" id="frp-log-dialog" aria-labelledby="frp-log-title">
+    <div class="modal-card log-card">
+        <header class="modal-head">
+            <div><h2 id="frp-log-title">frpc 日志</h2><p class="hint">仅保留最近 200 行。</p></div>
+            <button class="icon-btn" type="button" data-close-dialog="frp-log-dialog" aria-label="关闭">×</button>
+        </header>
+        <pre class="log-output" id="frp-log-output">暂无日志</pre>
+    </div>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
