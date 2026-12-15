@@ -874,7 +874,7 @@ func TestServiceTokenRoundTripAndNoPlaintextOnDisk(t *testing.T) {
 	dir := t.TempDir()
 	s := Store{Dir: dir}
 	const id = "abc123.access"
-	const secret = "SUPER-SECRET-VALUE-9f8e7d"
+	const secret = "DEMO-TEST-SECRET-VALUE"
 
 	if err := s.SaveServiceToken(id, secret); err != nil {
 		t.Fatalf("Save: %v", err)
@@ -1045,7 +1045,7 @@ import (
 	"testing"
 )
 
-const fakeSecret = "SUPER-SECRET-VALUE-9f8e7d"
+const fakeSecret = "DEMO-TEST-SECRET-VALUE"
 
 func TestSSHConfigBlockContainsProxyCommandAndNoSecret(t *testing.T) {
 	out := SSHConfigBlock(Host{
@@ -1299,7 +1299,7 @@ import (
 	"cloudflared-client/internal/store"
 )
 
-const testSecret = "SUPER-SECRET-VALUE-9f8e7d"
+const testSecret = "DEMO-TEST-SECRET-VALUE"
 
 func newTestCredentialService(t *testing.T) *CredentialService {
 	t.Helper()

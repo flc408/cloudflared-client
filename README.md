@@ -32,16 +32,34 @@
 
 ## 一键安装（Windows）
 
-1. 下载 [CloudflaredClient-Setup-1.0.0.exe](release/CloudflaredClient-Setup-1.0.0.exe)
-2. 双击运行，按向导完成安装（无需管理员权限）
-3. 安装完成后自动创建桌面与开始菜单快捷方式
-4. 首次使用时在客户端内完成 Cloudflare 授权
+### 下载与校验
 
+安装包：[CloudflaredClient-Setup-1.0.0.exe](release/CloudflaredClient-Setup-1.0.0.exe)  
 校验文件：[release/SHA256SUMS.txt](release/SHA256SUMS.txt)
 
-> 安装包未进行代码签名，首次运行 Windows SmartScreen 可能提示“未知发布者”，请选择“更多信息 → 仍要运行”。
->
-> 环境要求：Windows 10/11 x64。FRP 功能需要自行准备 `frpc.exe` 并在客户端中配置路径。
+```powershell
+Get-FileHash .\CloudflaredClient-Setup-1.0.0.exe -Algorithm SHA256
+```
+
+### 安装步骤
+
+1. 双击 `CloudflaredClient-Setup-1.0.0.exe` 启动安装向导。
+2. 若 Windows SmartScreen 提示“未知发布者”，点击 **更多信息 → 仍要运行**（安装包未做代码签名）。
+3. 选择安装目录，默认安装到 `%LOCALAPPDATA%\Programs\CloudflaredClient`，无需管理员权限。
+4. 点击 **安装**，完成后会自动创建桌面和开始菜单快捷方式，可直接启动客户端。
+5. 客户端会自动使用安装目录内置的 `cloudflared.exe`，无需手动配置路径。
+6. 首次使用在客户端内点击 **浏览器登录授权** 或 **导入证书文件** 完成 Cloudflare 连接。
+
+### 安装后快速上手
+
+- **隧道**：新建隧道 → 点击卡片上的“绑定域名” → 填前缀、选后缀、填本地端口 → 保存并绑定
+- **FRP 隧道**：填写或选择本机 `frpc.exe` 路径 → 添加服务器和映射 → 启停
+- **DNS 记录**：添加 ClouDNS 账号后自动读取域名区域，可管理 CNAME
+- **卸载**：开始菜单或 Windows“已安装的应用”中卸载，可选择是否删除本机账号与配置数据
+
+完整操作步骤、数据位置和常见问题见 [docs/INSTALL.md](docs/INSTALL.md)。
+
+> 环境要求：Windows 10/11 x64。FRP 功能需要自行准备 `frpc.exe`；WebView2 Runtime 会在安装时检测并尝试自动安装。
 
 ## 项目结构
 
