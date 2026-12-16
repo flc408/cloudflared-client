@@ -123,10 +123,11 @@ func fakePresetBrowser(t *testing.T, kind string) {
 }
 
 func TestStartLoginDefaultUsesCloudflaredDefaultBrowser(t *testing.T) {
+	authURL := `https://dash.cloudflare.com/argotunnel?aud=&callback=https%3A%2F%2Flogin.cloudflareaccess.org%2FPUBKEY%3D`
 	st := store.Store{Dir: t.TempDir()}
 	saveLoginBrowser(t, st, browser.KindDefault, "")
 	certPath := filepath.Join(t.TempDir(), "cert.pem")
-	r := &loginRunner{res: runner.Result{ExitCode: 0}}
+	r := &loginRunner{res: runner.Result{ExitCode: 0}, streamURL: authURL}
 	r.onRun = func(context.Context) {
 		_ = os.WriteFile(certPath, []byte("cert"), 0o600)
 	}
@@ -140,22 +141,15 @@ func TestStartLoginDefaultUsesCloudflaredDefaultBrowser(t *testing.T) {
 		t.Fatalf("unexpected login state: %+v", state)
 	}
 	want := []string{"tunnel", "login"}
-	if got := r.args(); len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
+	if got := r.args(); !reflect.DeepEqual(got, want) {
 		t.Fatalf("args = %v, want %v", got, want)
 	}
 }
 
-func TestStartLoginLaunchesSelectedBrowserWithCapturedURL(t *testing.T) {
+func TestStartLoginSelectedBrowserUsesProtocolLoginURL(t *testing.T) {
 	authURL := `https://dash.cloudflare.com/argotunnel?aud=&callback=https%3A%2F%2Flogin.cloudflareaccess.org%2FPUBKEY%3D`
 	for _, kind := range []string{browser.KindEdge, browser.KindChrome} {
 		t.Run(kind, func(t *testing.T) {
-			oldLaunch := launchLoginBrowser
-			t.Cleanup(func() { launchLoginBrowser = oldLaunch })
-			var gotKind, gotCustom, gotTarget string
-			launchLoginBrowser = func(k, custom, target string) error {
-				gotKind, gotCustom, gotTarget = k, custom, target
-				return nil
-			}
 			fakePresetBrowser(t, kind)
 			st := store.Store{Dir: t.TempDir()}
 			saveLoginBrowser(t, st, kind, "")
@@ -172,11 +166,9 @@ func TestStartLoginLaunchesSelectedBrowserWithCapturedURL(t *testing.T) {
 			if state.Error != "" || !state.CertReady {
 				t.Fatalf("unexpected login state: %+v", state)
 			}
-			if got := r.args(); !reflect.DeepEqual(got, []string{"tunnel", "login"}) {
-				t.Fatalf("args = %v", got)
-			}
-			if gotKind != kind || gotCustom != "" || gotTarget != authURL {
-				t.Fatalf("launch = kind=%q custom=%q target=%q", gotKind, gotCustom, gotTarget)
+			want := []string{"tunnel", "login", "--loginURL", "cloudflared-client-auth:https://dash.cloudflare.com/argotunnel"}
+			if got := r.args(); !reflect.DeepEqual(got, want) {
+				t.Fatalf("args = %v, want %v", got, want)
 			}
 		})
 	}

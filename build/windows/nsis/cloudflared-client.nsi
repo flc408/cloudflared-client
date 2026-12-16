@@ -20,6 +20,7 @@
 !define COMPANY_NAME "Cloudflared Client"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\CloudflaredClient"
 !define APP_REG_KEY "Software\CloudflaredClient"
+!define AUTH_PROTO_KEY "Software\Classes\cloudflared-client-auth"
 
 Name "${PRODUCT_NAME}"
 OutFile "${OUTFILE}"
@@ -122,6 +123,7 @@ Section "Uninstall"
   RMDir /r "$SMPROGRAMS\${PRODUCT_NAME}"
   DeleteRegKey HKCU "${UNINST_KEY}"
   DeleteRegKey HKCU "${APP_REG_KEY}"
+  DeleteRegKey HKCU "${AUTH_PROTO_KEY}"
 
   RMDir /r "$INSTDIR"
 

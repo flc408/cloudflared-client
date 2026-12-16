@@ -38,13 +38,17 @@ func main() {
 	}
 
 	st := mustDefaultStore()
+	exePath := mustExecutable()
+	if err := browser.RegisterProtocol(exePath); err != nil {
+		log.Printf("注册登录浏览器协议失败: %v", err)
+	}
 	cloudflaredExe := mustSettings(st).CloudflaredExe
 	home, _ := os.UserHomeDir()
 	profiles := accounts.New(st.Dir, filepath.Join(home, ".cloudflared"))
 
 	credentials := &services.CredentialService{
 		Store:     st,
-		ClientExe: mustExecutable(),
+		ClientExe: exePath,
 		ScriptDir: filepath.Join(st.Dir, "bin"),
 	}
 	tunnels := services.NewTunnelService(cloudflaredExe, st)
@@ -55,7 +59,7 @@ func main() {
 		R:        runner.Local{},
 		Profiles: profiles,
 	}
-	settings := &services.SettingsService{Store: st, ExePath: mustExecutable()}
+	settings := &services.SettingsService{Store: st, ExePath: exePath}
 	accountService := &services.AccountService{Profiles: profiles}
 	cloudDNSService := &services.CloudDNSService{Store: &cloudns.Store{DataDir: st.Dir}}
 	appSettings := mustSettings(st)

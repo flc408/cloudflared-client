@@ -66,13 +66,6 @@ func TestStartNewAccountLoginUsesIsolatedHomeAndImportsAccount(t *testing.T) {
 	saveLoginBrowser(t, st, browser.KindDefault, "")
 	profiles := accounts.New(t.TempDir(), t.TempDir())
 	authURL := `https://dash.cloudflare.com/argotunnel?aud=&callback=https%3A%2F%2Flogin.cloudflareaccess.org%2FPUBKEY%3D`
-	oldLaunch := launchLoginBrowser
-	t.Cleanup(func() { launchLoginBrowser = oldLaunch })
-	var gotKind, gotTarget string
-	launchLoginBrowser = func(kind, custom, target string) error {
-		gotKind, gotTarget = kind, target
-		return nil
-	}
 	r := &isolatedLoginRunner{t: t, certAccountID: "acc-login-new", streamURL: authURL}
 	s := &TunnelService{Exe: `C:\cf\cloudflared.exe`, R: r, Store: st, Profiles: profiles}
 
@@ -92,9 +85,6 @@ func TestStartNewAccountLoginUsesIsolatedHomeAndImportsAccount(t *testing.T) {
 	if r.gotHome == "" {
 		t.Fatal("isolated HOME was not passed")
 	}
-	if gotKind != browser.KindDefault || gotTarget != authURL {
-		t.Fatalf("browser launch = kind=%q target=%q", gotKind, gotTarget)
-	}
 	if _, err := os.Stat(r.gotHome); !os.IsNotExist(err) {
 		t.Fatalf("temporary login directory was not cleaned: %v", err)
 	}
@@ -107,6 +97,28 @@ func TestStartNewAccountLoginUsesIsolatedHomeAndImportsAccount(t *testing.T) {
 	}
 	if _, err := os.Stat(active.CertPath); err != nil {
 		t.Fatalf("imported cert missing: %v", err)
+	}
+}
+
+func TestStartNewAccountLoginSelectedBrowserUsesProtocolLoginURL(t *testing.T) {
+	fakePresetBrowser(t, browser.KindEdge)
+	st := store.Store{Dir: t.TempDir()}
+	saveLoginBrowser(t, st, browser.KindEdge, "")
+	profiles := accounts.New(t.TempDir(), t.TempDir())
+	authURL := `https://dash.cloudflare.com/argotunnel?aud=&callback=https%3A%2F%2Flogin.cloudflareaccess.org%2FPUBKEY%3D`
+	r := &isolatedLoginRunner{t: t, certAccountID: "acc-login-edge", streamURL: authURL}
+	s := &TunnelService{Exe: `C:\cf\cloudflared.exe`, R: r, Store: st, Profiles: profiles}
+
+	if err := s.StartNewAccountLogin("Edge账号"); err != nil {
+		t.Fatalf("StartNewAccountLogin: %v", err)
+	}
+	state := waitLoginDone(t, s)
+	if state.Error != "" || state.AccountID == "" {
+		t.Fatalf("login state = %+v", state)
+	}
+	want := []string{"tunnel", "login", "--loginURL", "cloudflared-client-auth:https://dash.cloudflare.com/argotunnel"}
+	if !reflect.DeepEqual(r.gotArgs, want) {
+		t.Fatalf("args = %v, want %v", r.gotArgs, want)
 	}
 }
 
