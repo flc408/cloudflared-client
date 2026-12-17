@@ -169,7 +169,7 @@ def test_logs_refresh_and_stop_after_close():
     fixture = {
         "tunnels": {"a": [tunnel("Dashboard", "project-0.example.org", "http://127.0.0.1:8080")]},
         "frpServers": [{"id": "s1", "name": "demo", "addr": "frp.example.net", "port": 7000, "hasToken": True}],
-        "frpProxies": [{"id": "p1", "name": "ssh-demo", "serverId": "s1", "serverName": "demo", "serverAddr": "frp.example.net", "type": "tcp", "localIp": "127.0.0.1", "localPort": 22, "remotePort": 23261, "customDomain": "", "link": "frp.example.net:23261"}],
+        "frpProxies": [{"id": "p1", "name": "ssh-demo", "serverId": "s1", "serverName": "demo", "serverAddr": "frp.example.net", "type": "tcp", "localIp": "127.0.0.1", "localPort": 22, "remotePort": 10022, "customDomain": "", "link": "frp.example.net:10022"}],
         "frpRuntime": [],
     }
     with open_page(fixture) as (page, errors):
@@ -389,7 +389,7 @@ def test_ingress_path_preserved_from_ui():
 def test_frp_stale_runtime_after_toggle():
     fixture = {
         "frpServers": [{"id": "s1", "name": "demo", "addr": "frp.example.net", "port": 7000, "hasToken": True}],
-        "frpProxies": [{"id": "p1", "name": "ssh-demo", "serverId": "s1", "serverName": "demo", "serverAddr": "frp.example.net", "type": "tcp", "localIp": "127.0.0.1", "localPort": 22, "remotePort": 23261, "customDomain": "", "link": "frp.example.net:23261"}],
+        "frpProxies": [{"id": "p1", "name": "ssh-demo", "serverId": "s1", "serverName": "demo", "serverAddr": "frp.example.net", "type": "tcp", "localIp": "127.0.0.1", "localPort": 22, "remotePort": 10022, "customDomain": "", "link": "frp.example.net:10022"}],
         "frpRuntime": [],
     }
     with open_page(fixture) as (page, errors):

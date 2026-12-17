@@ -59,7 +59,7 @@ func TestFrpSaveProxyRejectsRunningConfigChange(t *testing.T) {
 		t.Fatal(err)
 	}
 	proxy, err := st.SaveProxy(frpstore.Proxy{
-		Name: "ssh", ServerID: srv.ID, Type: "tcp", LocalIP: "127.0.0.1", LocalPort: 22, RemotePort: 23261,
+		Name: "ssh", ServerID: srv.ID, Type: "tcp", LocalIP: "127.0.0.1", LocalPort: 22, RemotePort: 10022,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -92,7 +92,7 @@ func TestFrpSaveServerRejectsRunningProxyDependency(t *testing.T) {
 		t.Fatal(err)
 	}
 	proxy, err := st.SaveProxy(frpstore.Proxy{
-		Name: "ssh", ServerID: srv.ID, Type: "tcp", LocalIP: "127.0.0.1", LocalPort: 22, RemotePort: 23261,
+		Name: "ssh", ServerID: srv.ID, Type: "tcp", LocalIP: "127.0.0.1", LocalPort: 22, RemotePort: 10022,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -123,7 +123,7 @@ func TestFrpListProxiesConcurrentMapAccessSafe(t *testing.T) {
 		t.Fatal(err)
 	}
 	proxy, err := st.SaveProxy(frpstore.Proxy{
-		Name: "ssh", ServerID: srv.ID, Type: "tcp", LocalIP: "127.0.0.1", LocalPort: 22, RemotePort: 23261,
+		Name: "ssh", ServerID: srv.ID, Type: "tcp", LocalIP: "127.0.0.1", LocalPort: 22, RemotePort: 10022,
 	})
 	if err != nil {
 		t.Fatal(err)
