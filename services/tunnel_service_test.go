@@ -124,6 +124,13 @@ func fakePresetBrowser(t *testing.T, kind string) {
 
 func TestStartLoginDefaultUsesCloudflaredDefaultBrowser(t *testing.T) {
 	authURL := `https://dash.cloudflare.com/argotunnel?aud=&callback=https%3A%2F%2Flogin.cloudflareaccess.org%2FPUBKEY%3D`
+	oldLaunch := launchLoginBrowser
+	t.Cleanup(func() { launchLoginBrowser = oldLaunch })
+	launchCalls := 0
+	launchLoginBrowser = func(kind, custom, target string) error {
+		launchCalls++
+		return nil
+	}
 	st := store.Store{Dir: t.TempDir()}
 	saveLoginBrowser(t, st, browser.KindDefault, "")
 	certPath := filepath.Join(t.TempDir(), "cert.pem")
@@ -144,17 +151,29 @@ func TestStartLoginDefaultUsesCloudflaredDefaultBrowser(t *testing.T) {
 	if got := r.args(); !reflect.DeepEqual(got, want) {
 		t.Fatalf("args = %v, want %v", got, want)
 	}
+	if launchCalls != 0 {
+		t.Fatalf("client launched browser directly %d time(s); cloudflared already opens default browser", launchCalls)
+	}
 }
 
 func TestStartLoginSelectedBrowserUsesProtocolLoginURL(t *testing.T) {
 	authURL := `https://dash.cloudflare.com/argotunnel?aud=&callback=https%3A%2F%2Flogin.cloudflareaccess.org%2FPUBKEY%3D`
 	for _, kind := range []string{browser.KindEdge, browser.KindChrome} {
 		t.Run(kind, func(t *testing.T) {
+			oldLaunch := launchLoginBrowser
+			t.Cleanup(func() { launchLoginBrowser = oldLaunch })
+			var gotKind, gotCustom, gotTarget string
+			launchCalls := 0
+			launchLoginBrowser = func(k, custom, target string) error {
+				launchCalls++
+				gotKind, gotCustom, gotTarget = k, custom, target
+				return nil
+			}
 			fakePresetBrowser(t, kind)
 			st := store.Store{Dir: t.TempDir()}
 			saveLoginBrowser(t, st, kind, "")
 			certPath := filepath.Join(t.TempDir(), "cert.pem")
-			r := &loginRunner{res: runner.Result{ExitCode: 0}, streamURL: authURL}
+			r := &loginRunner{res: runner.Result{ExitCode: 0}, streamURL: "cloudflared-client-auth:" + authURL}
 			r.onRun = func(context.Context) {
 				_ = os.WriteFile(certPath, []byte("cert"), 0o600)
 			}
@@ -169,6 +188,9 @@ func TestStartLoginSelectedBrowserUsesProtocolLoginURL(t *testing.T) {
 			want := []string{"tunnel", "login", "--loginURL", "cloudflared-client-auth:https://dash.cloudflare.com/argotunnel"}
 			if got := r.args(); !reflect.DeepEqual(got, want) {
 				t.Fatalf("args = %v, want %v", got, want)
+			}
+			if launchCalls != 1 || gotKind != kind || gotCustom != "" || gotTarget != authURL {
+				t.Fatalf("launch = calls:%d kind:%q custom:%q target:%q", launchCalls, gotKind, gotCustom, gotTarget)
 			}
 		})
 	}

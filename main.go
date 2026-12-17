@@ -165,15 +165,9 @@ func runOpenAuth(args []string) int {
 	if len(args) != 1 {
 		return 2
 	}
-	target, err := browser.ParseAuthURL(args[0])
-	if err != nil {
+	if _, err := browser.ParseAuthURL(args[0]); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 2
-	}
-	settings := mustSettings(mustDefaultStore())
-	if err := browser.LaunchURL(settings.LoginBrowser, settings.CustomBrowserExe, target); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return 1
 	}
 	return 0
 }

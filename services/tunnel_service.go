@@ -26,6 +26,8 @@ const loginTimeout = 5 * time.Minute
 
 const tunnelOpTimeout = 45 * time.Second
 
+var launchLoginBrowser = browser.LaunchURL
+
 func loginArgs(kind string) []string {
 	args := []string{"tunnel", "login"}
 	if override := browser.LoginURLOverride(kind); override != "" {
@@ -642,7 +644,7 @@ func (s *TunnelService) StartLogin() error {
 		s.mu.Unlock()
 		return errors.New("该账号请使用「导入证书文件」选择已有的 cert.pem；浏览器登录只写入默认账号目录")
 	}
-	kind, _, err := s.loginBrowserSelection()
+	kind, customExe, err := s.loginBrowserSelection()
 	if err != nil {
 		s.mu.Unlock()
 		return err
@@ -670,9 +672,27 @@ func (s *TunnelService) StartLogin() error {
 			s.mu.Unlock()
 			close(done)
 		}()
-		res, err := runLoginStream(r, ctx, exe, args, nil, nil)
+		var launchErr error
+		launched := false
+		onLine := func(line string) {
+			if launched || browser.LoginURLOverride(kind) == "" {
+				return
+			}
+			target, parseErr := browser.ParseAuthURL(line)
+			if parseErr != nil {
+				return
+			}
+			launched = true
+			if err := launchLoginBrowser(kind, customExe, target); err != nil {
+				launchErr = fmt.Errorf("打开登录浏览器失败：%w", err)
+				cancel()
+			}
+		}
+		res, err := runLoginStream(r, ctx, exe, args, nil, onLine)
 		var message string
 		switch {
+		case launchErr != nil:
+			message = launchErr.Error()
 		case err != nil:
 			if ctx.Err() == context.DeadlineExceeded {
 				message = "登录授权超时，请重新发起"
@@ -723,7 +743,7 @@ func (s *TunnelService) StartNewAccountLogin(name string) error {
 		s.mu.Unlock()
 		return fmt.Errorf("创建登录临时目录失败：%w", err)
 	}
-	kind, _, err := s.loginBrowserSelection()
+	kind, customExe, err := s.loginBrowserSelection()
 	if err != nil {
 		_ = os.RemoveAll(tempRoot)
 		s.mu.Unlock()
@@ -754,11 +774,29 @@ func (s *TunnelService) StartNewAccountLogin(name string) error {
 			close(done)
 		}()
 		env := []string{"HOME=" + tempRoot, "USERPROFILE=" + tempRoot}
-		res, err := runLoginStream(r, ctx, exe, args, env, nil)
+		var launchErr error
+		launched := false
+		onLine := func(line string) {
+			if launched || browser.LoginURLOverride(kind) == "" {
+				return
+			}
+			target, parseErr := browser.ParseAuthURL(line)
+			if parseErr != nil {
+				return
+			}
+			launched = true
+			if err := launchLoginBrowser(kind, customExe, target); err != nil {
+				launchErr = fmt.Errorf("打开登录浏览器失败：%w", err)
+				cancel()
+			}
+		}
+		res, err := runLoginStream(r, ctx, exe, args, env, onLine)
 		certPath := filepath.Join(tempRoot, ".cloudflared", "cert.pem")
 		var message string
 		var imported accounts.Account
 		switch {
+		case launchErr != nil:
+			message = launchErr.Error()
 		case err != nil:
 			if ctx.Err() == context.DeadlineExceeded {
 				message = "登录授权超时，请重新发起"

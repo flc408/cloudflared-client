@@ -66,6 +66,13 @@ func TestStartNewAccountLoginUsesIsolatedHomeAndImportsAccount(t *testing.T) {
 	saveLoginBrowser(t, st, browser.KindDefault, "")
 	profiles := accounts.New(t.TempDir(), t.TempDir())
 	authURL := `https://dash.cloudflare.com/argotunnel?aud=&callback=https%3A%2F%2Flogin.cloudflareaccess.org%2FPUBKEY%3D`
+	oldLaunch := launchLoginBrowser
+	t.Cleanup(func() { launchLoginBrowser = oldLaunch })
+	launchCalls := 0
+	launchLoginBrowser = func(kind, custom, target string) error {
+		launchCalls++
+		return nil
+	}
 	r := &isolatedLoginRunner{t: t, certAccountID: "acc-login-new", streamURL: authURL}
 	s := &TunnelService{Exe: `C:\cf\cloudflared.exe`, R: r, Store: st, Profiles: profiles}
 
@@ -84,6 +91,9 @@ func TestStartNewAccountLoginUsesIsolatedHomeAndImportsAccount(t *testing.T) {
 	}
 	if r.gotHome == "" {
 		t.Fatal("isolated HOME was not passed")
+	}
+	if launchCalls != 0 {
+		t.Fatalf("client launched browser directly %d time(s); cloudflared already opens default browser", launchCalls)
 	}
 	if _, err := os.Stat(r.gotHome); !os.IsNotExist(err) {
 		t.Fatalf("temporary login directory was not cleaned: %v", err)
@@ -106,7 +116,16 @@ func TestStartNewAccountLoginSelectedBrowserUsesProtocolLoginURL(t *testing.T) {
 	saveLoginBrowser(t, st, browser.KindEdge, "")
 	profiles := accounts.New(t.TempDir(), t.TempDir())
 	authURL := `https://dash.cloudflare.com/argotunnel?aud=&callback=https%3A%2F%2Flogin.cloudflareaccess.org%2FPUBKEY%3D`
-	r := &isolatedLoginRunner{t: t, certAccountID: "acc-login-edge", streamURL: authURL}
+	oldLaunch := launchLoginBrowser
+	t.Cleanup(func() { launchLoginBrowser = oldLaunch })
+	var gotKind, gotCustom, gotTarget string
+	launchCalls := 0
+	launchLoginBrowser = func(kind, custom, target string) error {
+		launchCalls++
+		gotKind, gotCustom, gotTarget = kind, custom, target
+		return nil
+	}
+	r := &isolatedLoginRunner{t: t, certAccountID: "acc-login-edge", streamURL: "cloudflared-client-auth:" + authURL}
 	s := &TunnelService{Exe: `C:\cf\cloudflared.exe`, R: r, Store: st, Profiles: profiles}
 
 	if err := s.StartNewAccountLogin("Edge账号"); err != nil {
@@ -119,6 +138,9 @@ func TestStartNewAccountLoginSelectedBrowserUsesProtocolLoginURL(t *testing.T) {
 	want := []string{"tunnel", "login", "--loginURL", "cloudflared-client-auth:https://dash.cloudflare.com/argotunnel"}
 	if !reflect.DeepEqual(r.gotArgs, want) {
 		t.Fatalf("args = %v, want %v", r.gotArgs, want)
+	}
+	if launchCalls != 1 || gotKind != browser.KindEdge || gotCustom != "" || gotTarget != authURL {
+		t.Fatalf("launch = calls:%d kind:%q custom:%q target:%q", launchCalls, gotKind, gotCustom, gotTarget)
 	}
 }
 
