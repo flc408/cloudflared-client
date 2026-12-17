@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="release/CloudflaredClient-Setup-1.0.1.exe">下载 Windows 一键安装包</a> ·
+  <a href="release/CloudflaredClient-Setup-1.0.2.exe">下载 Windows 一键安装包</a> ·
   <a href="#功能特性">功能特性</a> ·
   <a href="#开发与测试">开发与测试</a> ·
   <a href="#安全与隐私">安全与隐私</a>
@@ -53,16 +53,16 @@
 
 ### 下载与校验
 
-安装包：[CloudflaredClient-Setup-1.0.1.exe](release/CloudflaredClient-Setup-1.0.1.exe)  
+安装包：[CloudflaredClient-Setup-1.0.2.exe](release/CloudflaredClient-Setup-1.0.2.exe)  
 校验文件：[release/SHA256SUMS.txt](release/SHA256SUMS.txt)
 
 ```powershell
-Get-FileHash .\CloudflaredClient-Setup-1.0.1.exe -Algorithm SHA256
+Get-FileHash .\CloudflaredClient-Setup-1.0.2.exe -Algorithm SHA256
 ```
 
 ### 安装步骤
 
-1. 双击 `CloudflaredClient-Setup-1.0.1.exe` 启动安装向导。
+1. 双击 `CloudflaredClient-Setup-1.0.2.exe` 启动安装向导。
 2. 若 Windows SmartScreen 提示“未知发布者”，点击 **更多信息 → 仍要运行**（安装包未做代码签名）。
 3. 选择安装目录，默认安装到 `%LOCALAPPDATA%\Programs\CloudflaredClient`，无需管理员权限。
 4. 点击 **安装**，完成后会自动创建桌面和开始菜单快捷方式，可直接启动客户端。
@@ -175,11 +175,11 @@ rm -f wails_windows_amd64.syso
 
 ## 发布版本
 
-- 当前版本：`v1.0.1`
-- 安装包：[release/CloudflaredClient-Setup-1.0.1.exe](release/CloudflaredClient-Setup-1.0.1.exe)
-- 源码压缩包：[release/cloudflared-client-v1.0.1-source.zip](release/cloudflared-client-v1.0.1-source.zip)
+- 当前版本：`v1.0.2`
+- 安装包：[release/CloudflaredClient-Setup-1.0.2.exe](release/CloudflaredClient-Setup-1.0.2.exe)
+- 源码压缩包：[release/cloudflared-client-v1.0.2-source.zip](release/cloudflared-client-v1.0.2-source.zip)
 - 校验文件：[release/SHA256SUMS.txt](release/SHA256SUMS.txt)
-- GitHub Releases：https://github.com/flc408/cloudflared-client/releases/tag/v1.0.1
+- GitHub Releases：https://github.com/flc408/cloudflared-client/releases/tag/v1.0.2
 - 变更记录：[CHANGELOG.md](CHANGELOG.md)
 
 ## 仓库地址

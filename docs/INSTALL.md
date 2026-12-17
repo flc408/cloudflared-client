@@ -12,21 +12,21 @@
 
 从仓库获取 Windows 一键安装包：
 
-- 安装包：`release/CloudflaredClient-Setup-1.0.1.exe`
+- 安装包：`release/CloudflaredClient-Setup-1.0.2.exe`
 - 校验文件：`release/SHA256SUMS.txt`
 - GitHub 仓库：`https://github.com/flc408/cloudflared-client`
 
 校验安装包（可选，推荐）：
 
 ```powershell
-Get-FileHash .\CloudflaredClient-Setup-1.0.1.exe -Algorithm SHA256
+Get-FileHash .\CloudflaredClient-Setup-1.0.2.exe -Algorithm SHA256
 ```
 
 将输出结果与 `SHA256SUMS.txt` 中的值对比。
 
 ## 安装步骤
 
-1. 双击 `CloudflaredClient-Setup-1.0.1.exe`。
+1. 双击 `CloudflaredClient-Setup-1.0.2.exe`。
 2. 如果 Windows SmartScreen 提示“未知发布者”，点击 **更多信息 → 仍要运行**。安装包未做代码签名，这是正常提示。
 3. 在安装向导中选择安装目录。默认安装到：
 
