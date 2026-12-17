@@ -6,13 +6,13 @@
 !include "FileFunc.nsh"
 
 !ifndef APP_VERSION
-  !define APP_VERSION "1.0.2"
+  !define APP_VERSION "1.0.3"
 !endif
 !ifndef STAGE_DIR
   !define STAGE_DIR "..\..\..\dist\win-installer\stage"
 !endif
 !ifndef OUTFILE
-  !define OUTFILE "..\..\..\dist\win-installer\CloudflaredClient-Setup-1.0.2.exe"
+  !define OUTFILE "..\..\..\dist\win-installer\CloudflaredClient-Setup-1.0.3.exe"
 !endif
 
 !define PRODUCT_NAME "Cloudflared 客户端"
